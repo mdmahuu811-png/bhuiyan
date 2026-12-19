@@ -21,16 +21,19 @@ const real402 = (y: number, m: number, d: number): Deadline402 => {
 export function parseDeadline402(input?: string | null): Deadline402 {
   const s = String(input || "").trim();
   if (!s) return { kind: "none" };
-  let m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s);
+  let m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s); // overnight-local anchored: junk/datetime suffix never silently dropped
   if (m) return real402(+m[1], +m[2], +m[3]);
   m = /^(\d{4})\/(\d{1,2})\/(\d{1,2})$/.exec(s);
   if (m) return real402(+m[1], +m[2], +m[3]);
   m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s); // slash D/M/Y explicit
   if (m) return real402(+m[3], +m[2], +m[1]);
-  m = /^(\d{1,2})\s+([A-Za-z]{3,9})\.?\s+(\d{4})$/.exec(s);
-  if (m) { const mo = MON402.indexOf(m[2].slice(0, 3).toLowerCase()) + 1; return mo ? real402(+m[3], mo, +m[1]) : { kind: "invalid" }; }
-  m = /^([A-Za-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})$/.exec(s); // Jan 5, 2026
-  if (m) { const mo = MON402.indexOf(m[1].slice(0, 3).toLowerCase()) + 1; return mo ? real402(+m[3], mo, +m[2]) : { kind: "invalid" }; }
+  const FULL402 = ["january","february","march","april","may","june","july","august","september","october","november","december"];
+  const month402 = (w: string) => { const x = w.toLowerCase(); const i = MON402.indexOf(x) >= 0 ? MON402.indexOf(x) : FULL402.indexOf(x); return i + 1; }; // overnight-local full/abbr only, "Janx"/"Janu" invalid
+  m = /^(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]{3,9})\.?,?\s+(\d{4})$/.exec(s);
+  if (m) { const mo = month402(m[2]); return mo ? real402(+m[3], mo, +m[1]) : { kind: "invalid" }; }
+  m = /^([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})$/.exec(s); // Jan 5, 2026
+  if (m) { const mo = month402(m[1]); return mo ? real402(+m[3], mo, +m[2]) : { kind: "invalid" }; }
+  if (/^\d{4}-\d{1,2}-\d{1,2}/.test(s)) return { kind: "invalid" }; // date-like with junk suffix
   return { kind: "none" };
 }
 // deadlineDate wins; deadline label is the fallback. Invalid in the

@@ -69,7 +69,7 @@ export function AssetPackView({ pack }: { pack?: AssetPack }) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={logo402} alt="Campaign logo" style={{ maxWidth: 220, maxHeight: 90, width: "auto", height: "auto" }} />
           <div style={{ marginTop: 12 }}>
-            <a className="btn btn-purple" href={logo402} download target="_blank" rel="noopener noreferrer" style={{ padding: "8px 16px", fontSize: 13 }}>Download preview logo</a>
+            <a className="btn btn-purple" href={logo402} download target="_blank" rel="noopener noreferrer" style={{ padding: "8px 16px", fontSize: 13 }}>Download logo</a>
           </div>
         </div>
         <div aria-label="Logo placement sample" style={{ display: "flex", gap: 12, alignItems: "flex-end" }}>

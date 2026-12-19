@@ -8,11 +8,12 @@ import { DemoBadge, ShareButtons } from "@/components/widgets";
 import { TrustPanel } from "@/components/money";
 import { ReportBlock } from "@/components/proof";
 import { useLang } from "@/lib/i18n";
+import { useAuth } from "@/lib/auth"; // overnight-local saved promoter uid scope
 import { isReservedUsername } from "@/lib/ops18";
 import { fmtViews } from "@/lib/data";
 
 export default function CreatorProfile({ params }: { params: Promise<{ username: string }> }) {
-  const { username } = use(params); const { t, lang } = useLang();
+  const { username } = use(params); const { t, lang } = useLang(); const { user: savedUser402 } = useAuth(); const savedKey402 = savedUser402 ? `bhuiyan-saved:${savedUser402.uid}` : "bhuiyan-saved"; // overnight-local saved promoter hearts uid-scoped
   const L276 = { en: { loading: "Loading promoter profile", resH: "Reserved name", resP: "This name belongs to the platform (admin/support/system routes) and is never a promoter profile.", nfH: "Promoter not found", nfP: "This profile may have moved.", browse: "Browse promoter profiles", camp: "Campaigns", help: "Help Centre", home: "Home" },
     bn: { loading: "promoter প্রোফাইল লোড হচ্ছে", resH: "সংরক্ষিত নাম", resP: "এই নাম platform-এর (admin/support/system route), কখনো promoter প্রোফাইল নয়।", nfH: "Promoter পাওয়া যায়নি", nfP: "এই প্রোফাইল সরে যেতে পারে।", browse: "promoter প্রোফাইল দেখুন", camp: "Campaign", help: "সহায়তা কেন্দ্র", home: "হোম" },
     hi: { loading: "promoter प्रोफ़ाइल लोड हो रही है", resH: "आरक्षित नाम", resP: "यह नाम platform का है (admin/support/system route), कभी promoter प्रोफ़ाइल नहीं।", nfH: "Promoter नहीं मिला", nfP: "यह प्रोफ़ाइल हट सकती है।", browse: "promoter प्रोफ़ाइल देखें", camp: "Campaign", help: "सहायता केंद्र", home: "होम" },
@@ -31,17 +32,16 @@ export default function CreatorProfile({ params }: { params: Promise<{ username:
     return () => { done291 = true; clearTimeout(timer291); }; }, [username, attempt291]);
   const [saved, setSaved] = useState(false); const [saveNote398, setSaveNote398] = useState("");
   useEffect(() => { if (!c) return; try{const cur=JSON.parse(localStorage.getItem("bhuiyan-recent")||"[]") as string[];localStorage.setItem("bhuiyan-recent",JSON.stringify([username,...cur.filter(x=>x!==username)].slice(0,8)))}catch{} }, [username, c]); // i276 unknown/reserved never pollutes recent
-  useEffect(() => { try { setSaved((JSON.parse(localStorage.getItem("bhuiyan-saved") || "[]") as string[]).includes(username)); } catch { setSaved(false); } }, [username]); // i276 corrupt saved list never crashes profile
+  useEffect(() => { try { const v = JSON.parse(localStorage.getItem(savedKey402) || "[]"); setSaved(Array.isArray(v) && v.includes(username)); } catch { setSaved(false); } }, [username, savedKey402]); // i276 corrupt saved list never crashes profile; overnight-local re-read on account switch
   if (isReservedUsername(username)) return <div className="wrap empty"><div className="big80"><LineIcon name="shield" size={44} /></div><h1>{L276.resH}</h1><p>{L276.resP}</p><Link className="btn btn-purple" href="/creators">{L276.browse}</Link></div>;
   if (!c && !checked) return <div className="wrap" style={{ padding: 60 }} role="status" aria-busy="true" aria-label={L276.loading}><div className="skel" style={{ minHeight: 280 }} aria-hidden="true" /><p style={{ color: "var(--gray)" }}>{L276.loading}…</p></div>; // i276 named loading, never blank shell
   if (!c && loadErr291) return <div className="wrap empty" role="alert"><div className="big80"><LineIcon name="search" size={44} /></div><h1>{L291.errH}</h1><p>{L291.errP}</p><div style={{display:"flex",gap:12,justifyContent:"center",flexWrap:"wrap"}}><button className="btn btn-purple" onClick={() => { setChecked(false); setAttempt291((a) => a + 1); }}>{L291.retry}</button><Link className="btn btn-ghost" href="/creators">{L276.browse}</Link><Link className="btn btn-ghost" href="/campaigns">{L276.camp}</Link></div></div>;
   if (!c) return <div className="wrap empty"><div className="big80"><LineIcon name="search" size={44} /></div><h1>{L276.nfH}</h1><p>{L276.nfP}</p><div style={{display:"flex",gap:12,justifyContent:"center",flexWrap:"wrap"}}><Link className="btn btn-purple" href="/creators">{L276.browse}</Link><Link className="btn btn-ghost" href="/campaigns">{L276.camp}</Link><Link className="btn btn-ghost" href="/help">{L276.help}</Link><Link className="btn btn-ghost" href="/">{L276.home}</Link></div></div>;
-  const demo402 = !live && String(c.id).startsWith("demo-"); // i402 demo profile labelled + locked
   const initials = c.name.split(" ").map((w) => w[0]).slice(0, 2).join("");
   function toggleSave() {
-    let cur: string[] = []; try { const v = JSON.parse(localStorage.getItem("bhuiyan-saved") || "[]"); if (Array.isArray(v)) cur = v.filter((x) => typeof x === "string"); } catch { cur = []; } // i399 corrupt saved never crashes
-    const next = saved ? cur.filter((x) => x !== username) : [...new Set([...cur, username])];
-    try { localStorage.setItem("bhuiyan-saved", JSON.stringify(next)); setSaved(!saved); setSaveNote398(saved ? "Removed from saved" : "Saved promoter"); } catch { setSaveNote398("Could not save on this device — storage is unavailable."); } // i398 storage throw was uncaught + toast silent
+    let cur: string[] = []; try { const v = JSON.parse(localStorage.getItem(savedKey402) || "[]"); if (Array.isArray(v)) cur = v.filter((x) => typeof x === "string"); } catch { cur = []; } // i399 corrupt saved never crashes
+    const wasSaved402 = cur.includes(username); const next = wasSaved402 ? cur.filter((x) => x !== username) : [...new Set([...cur, username])]; // overnight-local stored truth, not stale state
+    try { localStorage.setItem(savedKey402, JSON.stringify(next)); setSaved(!wasSaved402); setSaveNote398(wasSaved402 ? "Removed from saved" : "Saved promoter"); } catch { setSaveNote398("Could not save on this device — storage is unavailable."); } // i398 storage throw was uncaught + toast silent
   }
   return (
     <>
@@ -54,11 +54,11 @@ export default function CreatorProfile({ params }: { params: Promise<{ username:
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 14 }}>
               <span className="badge">{c.category}</span><span className="badge">{c.location}</span>
               {c.platforms.map((p) => <span key={p} className="badge">{p}</span>)}
-              {demo402 ? <span className="badge gray">{{ en: "Demo profile — not a real promoter", bn: "Demo profile — আসল promoter নয়", hi: "Demo profile — असली promoter नहीं", ne: "Demo profile — वास्तविक promoter होइन" }[lang] ?? "Demo profile"}</span> : c.verified ? (<span className="badge green">Verified</span>) : <span className="badge amber">Verification pending</span>}{/* i282 sample never wears a verification state */}
+              {c.verified ? (<span className="badge green">Verified</span>) : <span className="badge amber">Verification pending</span>}{/* i282 sample never wears a verification state */}
             </div>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 10, alignItems: "flex-end" }}>
-            {!demo402 && <><button className="btn btn-white" onClick={toggleSave} aria-pressed={saved}>{saved ? "Saved" : "Save promoter"}</button>
+            {<><button className="btn btn-white" onClick={toggleSave} aria-pressed={saved}>{saved ? "Saved" : "Save promoter"}</button>
             <ShareButtons title={`${c.name} — logo promotion promoter`} path={`/${c.username}`} />{saveNote398 && <span role="status" style={{fontSize:13,fontWeight:700}}>{saveNote398}</span>}</>}
           </div>
         </div>
@@ -76,7 +76,7 @@ export default function CreatorProfile({ params }: { params: Promise<{ username:
         <aside className="panel sticky-card" aria-label="Campaigns">
           <h3 style={{ marginBottom: 6 }}>Promoter on Iftopia</h3>
           <Link href={`/campaigns`} className="btn btn-lime" style={{ width: "100%" }}>Browse campaigns</Link>
-          {!demo402 && <Link href={`/${c.username}/media-kit`} className="btn btn-ghost" style={{ width: "100%", marginTop: 10 }}>Media kit (printable)</Link>}</aside>
+          {<Link href={`/${c.username}/media-kit`} className="btn btn-ghost" style={{ width: "100%", marginTop: 10 }}>Media kit (printable)</Link>}</aside>
       </div>
     </>
   );

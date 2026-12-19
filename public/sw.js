@@ -10,9 +10,12 @@ const OPTIONAL = ["/icon.svg", "/api/img224/poster?v=234", "/api/img224/mascot?v
 const MAX_ENTRIES = 80, IMG_TTL = 7 * 24 * 3600 * 1000;
 async function trim(cache) { const ks = await cache.keys(); for (const k of ks.slice(0, Math.max(0, ks.length - MAX_ENTRIES))) await cache.delete(k); }
 async function putStamped(cache, request, response) {
-  const h = new Headers(response.headers); h.set("x-sw-cached-at", String(Date.now()));
-  await cache.put(request, new Response(await response.clone().blob(), { status: response.status, headers: h }));
-  await trim(cache);
+  try { // overnight-local cache failure must never discard a good network response
+    const h = new Headers(response.headers); h.set("x-sw-cached-at", String(Date.now()));
+    h.delete("content-encoding"); h.delete("content-length"); h.delete("set-cookie"); // decoded blob: stale encoding/length corrupts replay
+    await cache.put(request, new Response(await response.clone().blob(), { status: response.status, headers: h }));
+    await trim(cache);
+  } catch { /* quota/206: caller still returns the network response */ }
 }
 self.addEventListener("install", (e) => { e.waitUntil((async () => { // i402r12 NO unconditional skipWaiting: update waits, banner dirty-gate posts SKIP_WAITING
   const c = await caches.open(SHELL_CACHE);
@@ -25,9 +28,11 @@ self.addEventListener("activate", (e) => { e.waitUntil(caches.keys()
   .then(() => self.clients.claim())); });
 self.addEventListener("fetch", (e) => {
   const { request } = e;
-  if (request.method !== "GET" || !request.url.startsWith(self.location.origin)) return;
+  if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return; // overnight-local prefix matched lookalike origins
   const url = new URL(request.url);
-  if (url.pathname.startsWith("/api/img224/")) { e.respondWith(caches.match(request).then((r) => r || fetch(request))); return; } // i402 immutable mascot images only
+  if (url.pathname.startsWith("/api/img224/")) { e.respondWith((async () => { const cache = await caches.open(SHELL_CACHE); const hit = await cache.match(request); // overnight-local stale-while-revalidate + heal failed precache
+    const net = fetch(request).then(async (r) => { if (r.ok) await putStamped(cache, request, r); return r; }).catch(() => hit || Response.error());
+    return hit || net; })()); return; }
   if (url.pathname.startsWith("/api/") || url.pathname === "/sw.js") return; // i265 never cache identity/API/SW
   // i280 explicit private exclusion: account, money, report and auth routes
   // are network-only. A navigation may fall back to the saved offline page,
@@ -47,6 +52,7 @@ self.addEventListener("fetch", (e) => {
         const ct = r.headers.get("content-type") || "";
         const badMime = (url.pathname.endsWith(".css") && !ct.includes("text/css")) || (url.pathname.endsWith(".js") && !ct.includes("javascript"));
         if (r.ok && !badMime && !r.headers.get("set-cookie")) await putStamped(cache, request, r);
+        if (!r.ok) return (await cache.match(request)) || r; // overnight-local static 5xx falls back to cached chunk
         if (!badMime) return r;
         return (await cache.match(request)) || r;
       } catch { return (await cache.match(request)) || Response.error(); }

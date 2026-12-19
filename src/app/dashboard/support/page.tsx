@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { DashShell, badgeCls, statusIcon401 } from "@/components/dash";
 import { useAuth } from "@/lib/auth";
@@ -24,6 +24,9 @@ export default function P() {
     if (cat && cats.includes(cat) || subj) setF((v) => ({ ...v, category: cat && cats.includes(cat) ? cat : v.category, subject: subj ? subj.slice(0, 120) : v.subject })); } catch {} }, []);
   const [replyText, setReplyText] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false); const [retry394,setRetry394]=useState(0); const [replyBusy394,setReplyBusy394]=useState(""); const [status394, setStatus394] = useState<{msg:string;err?:boolean}|null>(null); // i394
+  const uid402 = user?.uid ?? null; const uidRef402 = useRef<string|null>(uid402); uidRef402.current = uid402; // overnight-local support async applies only to the account that started it
+  const [seenUid402, setSeenUid402] = useState(uid402);
+  if (seenUid402 !== uid402) { setSeenUid402(uid402); if (seenUid402) { setF({ subject: "", category: "General", body: "" }); setReplyText({}); setStatus394(null); setBusy(false); setReplyBusy394(""); } } // overnight-local signed-in account switch: previous draft/replies/status never linger into next account (guest draft + URL prefill kept)
   useEffect(() => { // i311 alive-guard + uid reset, demo only guest
     if (loading) return;
     if (!user) { setTickets(demoTickets); setLive(false); setLoadErr232(false); setTicketsLoading311(false); return; }
@@ -36,27 +39,27 @@ export default function P() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!f.subject.trim() || !f.body.trim()) { setStatus394({msg:"Write a subject and details first.",err:true}); return; }
-    setBusy(true);
+    setBusy(true); const forUid402 = uid402;
     const local: TicketDoc = { id: "local-" + Date.now(), subject: f.subject, category: f.category, status: "open", body: f.body, ownerUid: user?.uid ?? "", replies: [] };
     try {
-      if (user) { local.id = await createTicketDoc(user.uid, { subject: f.subject, category: f.category, body: f.body }); setLive(true); setStatus394({msg:"Ticket sent — replies appear here in this thread."}) /* i267 no unproven email-reply promise */; }
+      if (user) { local.id = await createTicketDoc(user.uid, { subject: f.subject, category: f.category, body: f.body }); if (uidRef402.current !== forUid402) return; setLive(true); setStatus394({msg:"Ticket sent — replies appear here in this thread."}) /* i267 no unproven email-reply promise */; }
       else setStatus394({msg:"Ticket noted in demo preview. Log in to send for real."});
-      setTickets([local, ...tickets]); setF({ subject: "", category: "General", body: "" });
-    } catch { setStatus394({msg:"Could not save ticket. Draft kept below — check connection and try again.",err:true}); /* i311 no phantom local ticket */ }
-    finally { setBusy(false); }
+      setTickets((v) => [local, ...v]); setF({ subject: "", category: "General", body: "" });
+    } catch { if (uidRef402.current === forUid402) setStatus394({msg:"Could not save ticket. Draft kept below — check connection and try again.",err:true}); /* i311 no phantom local ticket */ }
+    finally { if (uidRef402.current === forUid402) setBusy(false); }
   }
   async function reply(tk: TicketDoc) {
-    const text = (replyText[tk.id] || "").trim(); if (!text || replyBusy394) return; setReplyBusy394(tk.id);
+    const text = (replyText[tk.id] || "").trim(); if (!text || replyBusy394) return; setReplyBusy394(tk.id); const forUid402 = uid402;
     // i315 owner reply reopens closed/answered tickets (store does the same)
     const prev398 = tickets;
     setTickets(tickets.map((x) => x.id === tk.id ? { ...x, status: ["closed", "answered"].includes(x.status) ? "open" : x.status, replies: [...x.replies, { from: "You", text }] } : x));
     setReplyText({ ...replyText, [tk.id]: "" });
     try { // i397 busy must clear or every later reply is blocked
       if (user && live && !tk.id.startsWith("demo") && !tk.id.startsWith("local")) {
-        try { await replyTicket(tk.id, user.name, text); setStatus394({msg:"Reply sent"}); }
-        catch { setTickets(prev398); setReplyText((r) => ({ ...r, [tk.id]: text })); setStatus394({msg:"Reply could not be sent — restored below, please try again.",err:true}); } // i398 no phantom reply
+        try { await replyTicket(tk.id, user.name, text); if (uidRef402.current === forUid402) setStatus394({msg:"Reply sent"}); }
+        catch { if (uidRef402.current !== forUid402) return; setTickets((v) => v.map((x) => x.id === tk.id ? (prev398.find((p) => p.id === tk.id) ?? x) : x)); setReplyText((r) => ({ ...r, [tk.id]: text })); setStatus394({msg:"Reply could not be sent — restored below, please try again.",err:true}); } // i398 no phantom reply; overnight-local rollback touches only this ticket, never next account
       } else setStatus394({msg:"Reply noted in demo preview. Log in to send for real."});
-    } finally { setReplyBusy394(""); }
+    } finally { if (uidRef402.current === forUid402) setReplyBusy394(""); }
   }
   return (
     <DashShell title={t("supportTickets")} sub={`Orders, payments, verification or safety — one thread per problem, answered here. Your case shows who replies next; replies appear in this thread. We aim to reply within ${SUPPORT_REPLY_AIM} — an aim, not a guarantee.`}>

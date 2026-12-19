@@ -32,7 +32,7 @@ function Inner() {
       const r = await getRedirectResult(auth); if (r?.user) router.replace(next); } catch (e:any) { if (!pending402) return; const c=String(e?.code||""); setErr(c.includes("popup") ? "Google window was blocked or closed — try again, or log in with email and password." : c.includes("unauthorized-domain") ? "This web address is not allowed for Google login yet — tell Iftopia support." : L285.badGoogle); } })();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps // i291 remember-me checkbox always starts OFF (even when a saved email is prefilled) — user must opt in each login; email only, never password
   async function submit(e: React.FormEvent) {
-    e.preventDefault(); submittingRef311.current = true; setErr(""); setOk(""); setShow(false); // i398 ok+err never together setBusy(true); // i285 password never stays visible through submit
+    e.preventDefault(); submittingRef311.current = true; setErr(""); setOk(""); setShow(false); setBusy(true); // i398 ok+err never together // i285 password never stays visible through submit
     try {
       const { auth } = await import("@/lib/firebase");
       const { signInWithEmailAndPassword, setPersistence, browserLocalPersistence } = await import("firebase/auth"); await setPersistence(auth, browserLocalPersistence).catch(() => {});
@@ -82,7 +82,7 @@ function Inner() {
         {showDest274 && <div className="ok" role="status">↩ {destNotice257(next, lang, "login")}</div>}
         {err && <div className="err" role="alert" ref={(el)=>{ el?.scrollIntoView({block:"center",behavior:"smooth"}); }}>{err}</div>}{ok && <div className="ok">{ok}</div>}
         <div className="field"><label className="lbl" htmlFor="email">{L285.email}</label>
-          <input id="email" className="input" type="email" required autoComplete="email" value={email} onChange={(e) => { setEmail(e.target.value); setResetArm257(false); }} placeholder="you@example.com" /></div>
+          <input id="email" className="input" type="email" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} required autoComplete="email" value={email} onChange={(e) => { setEmail(e.target.value); setResetArm257(false); }} placeholder="you@example.com" /></div>
         <div className="field"><label className="lbl" htmlFor="password">{L285.password}</label>
           <div className="pw82">
             <input id="password" className="input" type={show ? "text" : "password"} required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={L285.pwPh} />

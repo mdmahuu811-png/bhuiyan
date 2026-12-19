@@ -50,7 +50,7 @@ export default function P() {
             <div className="field"><label className="lbl" htmlFor="contact-topic218">{L271.topic}</label>
               <select id="contact-topic218" className="input" value={topic} onChange={(e) => setTopic(e.target.value)}>{["General question", "Order / payment problem", "Verification", "Report a problem", "Other"].map((v, i) => <option key={v} value={v}>{L271.topics[i]}</option>)}</select>{/* i271 stored topic values stay the rules allowlist; labels localised */}</div>
             <div className="field"><label className="lbl" htmlFor="contact-email218">{L271.email}</label>
-              <input id="contact-email218" autoComplete="email" className="input" type="email" maxLength={160} value={email}
+              <input id="contact-email218" autoComplete="email" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} className="input" type="email" maxLength={160} value={email}
                 aria-invalid={!!err.email} aria-describedby={err.email ? "contact-email-err" : undefined}
                 onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
               {err.email && <p id="contact-email-err" className="err" role="alert">{err.email}</p>}</div>

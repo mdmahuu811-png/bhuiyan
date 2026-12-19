@@ -25,6 +25,8 @@ export default function P() {
   const [myPlats314, setMyPlats314] = useState<string[]>([]);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]); const [live264, setLive264] = useState<boolean | null>(null); // i264 live Firestore replaces demo; never seed demo as if live
   const [real, setReal] = useState<AppDoc[] | null>(null); const [loadErr98, setLoadErr98] = useState(false); const [reload98, setReload98] = useState(0);
+  const [owner402, setOwner402] = useState<string | null>(user?.uid ?? null);
+  if (owner402 !== (user?.uid ?? null)) { setOwner402(user?.uid ?? null); setSavedIds([]); setAppliedIds([]); setMyPlats314([]); setHideCheck329(true); } // overnight-local previous account saved/applied/platforms never linger one frame into next account
   useEffect(() => { track314("campaign_list_viewed", { route_template: "/dashboard/campaigns" }); }, []); // i314 pass2: no-op unless cookies accepted
   useEffect(() => {
     const arr100 = (k: string) => { try { const v = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(v) ? [...new Set(v.filter((x) => typeof x === "string" && x))] : []; } catch { return []; } };
@@ -49,12 +51,12 @@ export default function P() {
   useEffect(() => { setReal(null); setLoadErr98(false); if (!user) return; let alive106 = true; // i402 previous account applications cleared before fetch
     fetchMyApplications98(user.uid).then((r) => { if (!alive106) return; setReal(r.items); setLoadErr98(!r.ok); }); return () => { alive106 = false; }; }, [user, reload98]); // i106 stale fetch never overwrites newer account/reload
   const [saveErr399, setSaveErr399] = useState("");
-  function toggleSave(id: string) { const next = savedIds.includes(id) ? savedIds.filter((x) => x !== id) : [...savedIds, id]; // i399 persist first, heart never lies, rapid heart taps never lose a save
-    try { localStorage.setItem(user ? `bhuiyan-saved-campaigns:${user.uid}` : "bhuiyan-saved-campaigns", JSON.stringify(next)); setSavedIds(next); setSaveErr399(""); } catch { setSaveErr399("Could not save on this device — storage is unavailable."); requestAnimationFrame(() => document.getElementById("save-err399")?.scrollIntoView({ behavior: "smooth", block: "center" })); } }
+  function toggleSave(id: string) { const key402 = user ? `bhuiyan-saved-campaigns:${user.uid}` : "bhuiyan-saved-campaigns"; let cur402: string[] = []; try { const v = JSON.parse(localStorage.getItem(key402) || "[]"); if (Array.isArray(v)) cur402 = [...new Set(v.filter((x) => typeof x === "string" && x))]; } catch { cur402 = []; } const next = cur402.includes(id) ? cur402.filter((x) => x !== id) : [...cur402, id]; // overnight-local toggle from stored truth for THIS account key, stale state can never cross-write A list into B, rapid heart taps never lose a save // i399 persist first, heart never lies
+    try { localStorage.setItem(key402, JSON.stringify(next)); setSavedIds(next); setSaveErr399(""); } catch { setSaveErr399("Could not save on this device — storage is unavailable."); requestAnimationFrame(() => document.getElementById("save-err399")?.scrollIntoView({ behavior: "smooth", block: "center" })); } }
   const days = (c: (typeof campaigns)[number]) => { const d = campaignDeadlineDays(c); return Number.isFinite(d) ? d : 9999; }; // i103 invalid deadline never scrambles sort
   const alias314: Record<string, string> = { hashi: "comedy", moja: "comedy", khabar: "food", ranna: "food", khela: "sports", cricket314: "cricket", saj: "beauty", rup: "beauty", porashona: "education", shikkha: "education", gan: "music", gaan: "music", poshak: "fashion", jama: "fashion", shari: "fashion", mobile: "gadget", phone: "gadget", gram: "village", bebsha: "business", byabsha: "business", nach: "dance", byayam: "fitness" } // i314 pass9 taxonomy aliases; // i314 Banglish search aliases, curated
   const q314 = q.trim().toLowerCase().split(/\s+/).map((w) => alias314[w] || w).join(" ");
-  const shown = campaigns.filter((c) =>
+  const shown = campaigns.filter((c) => (savedOnly107 || campaignDeadlineDays(c) >= 0) && // i402 expired/invalid never lead Browse
     (!qualify314 || (myPlats314.length > 0 && myPlats314.some((mp) => (c.platform ?? "").includes(mp)) && !appliedIds.includes(c.id))) && // i314 I-qualify = linked platform + not yet applied, real profile data only
     (!cat || c.category === cat) && (!plat || (c.platform ?? "").includes(plat)) &&
     (!savedOnly107 || savedIds.includes(c.id)) && // i107 saved-only view

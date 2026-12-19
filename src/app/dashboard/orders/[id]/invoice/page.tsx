@@ -1,8 +1,10 @@
 "use client"; import { use,useEffect,useState } from "react"; import Link from "next/link"; import { DashShell } from "@/components/dash";
-import { demoOrders } from "@/lib/data"; import { fetchOrder, type OrderDoc } from "@/lib/store"; import { DemoBadge } from "@/components/widgets";
-export default function P({params}:{params:Promise<{id:string}>}){const{id}=use(params);
+import { demoOrders } from "@/lib/data"; import { fetchOrder, type OrderDoc } from "@/lib/store"; import { DemoBadge } from "@/components/widgets"; import { useAuth } from "@/lib/auth";
+export default function P({params}:{params:Promise<{id:string}>}){const{id}=use(params);const{user}=useAuth();
 const demo=demoOrders.find(x=>x.id===id);const[real,setReal]=useState<OrderDoc|null>(null);const[loaded397,setLoaded397]=useState(!!demo);const[retry397,setRetry397]=useState(0); // i397 no $0 demo flash/print for real orders
-useEffect(()=>{if(!demo){setLoaded397(false);fetchOrder(id).then(o=>{setReal(o);setLoaded397(true)}).catch(()=>setLoaded397(true))}},[id,demo,retry397]);
+const uid402=user?.uid??null;const[seenUid402,setSeenUid402]=useState(uid402);
+if(seenUid402!==uid402){setSeenUid402(uid402);setReal(null);setLoaded397(!!demo)} // overnight-local account switch: previous account invoice never linger into next account
+useEffect(()=>{let alive402=true;if(!demo){setLoaded397(false);fetchOrder(id).then(o=>{if(!alive402)return;setReal(o);setLoaded397(true)}).catch(()=>{if(alive402)setLoaded397(true)})}return()=>{alive402=false}},[id,demo,retry397,uid402]); // overnight-local stale invoice fetch never overwrites next account
 const title=real?real.title:demo?demo.title:"Order";const withName=real?real.withName:demo?demo.with:"";
 const amount=real?real.amount:demo?demo.amount:0;const status=real?real.status:demo?demo.status:"—";
 if(!loaded397)return(<DashShell title="Invoice / receipt" sub=""><div className="skel393" role="status" aria-busy="true" aria-label="Loading invoice"><i/><i/><i/></div></DashShell>);

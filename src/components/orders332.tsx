@@ -12,7 +12,7 @@
 // Overview/Applications/Earnings (demo held $88 + paid $25 = $113).
 // Sidebar format locked, promoter-only, dollar-only.
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { DashShell, badgeCls } from "@/components/dash";
 import { campaigns, demoOrders, campaignMaxCap, campaignRate, accruedFor, deadlineLabel95 } from "@/lib/data";
 import { useAuth } from "@/lib/auth";
@@ -69,7 +69,10 @@ export function OrdersView332({ embedded332 = false }: { embedded332?: boolean }
   const [receipt314, setReceipt314] = useState<Record<string, string>>({}); const [copied398, setCopied398] = useState("");
   const [proofErr397, setProofErr397] = useState<Record<string,string>>({}); // i397 toast no-op: proof errors inline
   const [checks314, setChecks314] = useState<Record<string, boolean[]>>({}); // i314 pass3 round25 5-toggle pre-submit check
-  useEffect(() => { try { const d = JSON.parse(localStorage.getItem("bhuiyan-proof-draft314") || "{}"); if (d && typeof d === "object") setLinks(Object.fromEntries(Object.entries(d).filter(([, x]) => typeof x === "string")) as Record<string, string>); } catch {} }, []); // i314 proof draft restore, device only
+  const uid402 = user?.uid ?? null; const uidRef402 = useRef(uid402); uidRef402.current = uid402; const [seenUid402, setSeenUid402] = useState(uid402);
+  if (seenUid402 !== uid402) { setSeenUid402(uid402); setReal(null); setSent({}); setOpen(""); setSending98(""); setLoadErr98(false); setTruncated247(false); setReceipt314({}); setProofErr397({}); setChecks314({}); } // overnight-local account switch: previous account orders/proof state never linger into next account (render-time clear, no frame leak; visuals untouched)
+  const proofDraftKey402 = user ? `bhuiyan-proof-draft314:${user.uid}` : "bhuiyan-proof-draft314"; // overnight-local proof draft uid-scoped, never A->B (guest/demo keeps legacy key; sign-out prefix-clear already covers uid variants)
+  useEffect(() => { setLinks({}); try { const d = JSON.parse(localStorage.getItem(proofDraftKey402) || "{}"); if (d && typeof d === "object" && !Array.isArray(d)) setLinks(Object.fromEntries(Object.entries(d).filter(([, x]) => typeof x === "string")) as Record<string, string>); } catch {} }, [proofDraftKey402]); // i314 proof draft restore, device only, re-reads on account switch
   useEffect(() => { try { const v = JSON.parse(localStorage.getItem("bhuiyan-proof87") || "{}"); setSent(v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).filter(([, x]) => typeof x === "string")) as Record<string, string> : {}); } catch {} }, []); // i100 storage guard
   const live = !!user;
   const campOf = (id?: string, brand?: string) => campaigns.find((c) => c.id === id) ?? campaigns.find((c) => c.brand === brand);
@@ -147,9 +150,9 @@ export function OrdersView332({ embedded332 = false }: { embedded332?: boolean }
               {canProof && (<>
                 <span className="filter74 ord87-proof">
                   <span className="search74"><LineIcon name="send" size={17} />
-                    <input type="url" inputMode="url" autoComplete="off" enterKeyHint="send" value={links[x.id] || ""} disabled={!!sending98} /* i106 one proof send at a time, state never overwritten */ onChange={(e) => { if (proofErr397[x.id]) setProofErr397({ ...proofErr397, [x.id]: "" }); const next314 = { ...links, [x.id]: e.target.value }; setLinks(next314); try { localStorage.setItem("bhuiyan-proof-draft314", JSON.stringify(next314)); } catch {} }}
+                    <input type="url" inputMode="url" autoComplete="off" enterKeyHint="send" value={links[x.id] || ""} disabled={!!sending98} /* i106 one proof send at a time, state never overwritten */ onChange={(e) => { if (proofErr397[x.id]) setProofErr397({ ...proofErr397, [x.id]: "" }); const next314 = { ...links, [x.id]: e.target.value }; setLinks(next314); try { localStorage.setItem(proofDraftKey402, JSON.stringify(next314)); } catch {} }}
                       placeholder={t("proofLink74")} aria-label={t("proofLink74")} onKeyDown={(e)=>{ if(e.key==="Enter"){ e.preventDefault(); (e.currentTarget.closest(".ord87-proof")?.querySelector(".btn-purple") as HTMLButtonElement|null)?.click(); } }} /></span>
-                  <button type="button" className="btn btn-ghost btn74" onClick={async () => { try { const txt314 = await navigator.clipboard.readText(); if (txt314) { const next314 = { ...links, [x.id]: txt314.trim() }; setLinks(next314); try { localStorage.setItem("bhuiyan-proof-draft314", JSON.stringify(next314)); } catch {} } } catch { setProofErr397({ ...proofErr397, [x.id]: t("proofLink74") }); } }}>{t("paste314")}</button>
+                  <button type="button" className="btn btn-ghost btn74" onClick={async () => { try { const txt314 = await navigator.clipboard.readText(); if (txt314) { const next314 = { ...links, [x.id]: txt314.trim() }; setLinks(next314); try { localStorage.setItem(proofDraftKey402, JSON.stringify(next314)); } catch {} } } catch { setProofErr397({ ...proofErr397, [x.id]: t("proofLink74") }); } }}>{t("paste314")}</button>
                   <button type="button" className="btn btn-purple btn74" disabled={!!sending98} onClick={async () => {
                     if (sending98) return; // i106 concurrent proof sends never clobber Sending state // i98 idempotent: one send per click burst
                     const parsed314 = parseProofLink314(links[x.id] || ""); // i314 pass4: clipboard-noise + share/vm/shorts shapes
@@ -158,17 +161,18 @@ export function OrdersView332({ embedded332 = false }: { embedded332?: boolean }
                     const plats402 = ["Facebook", "TikTok", "YouTube"].filter((pn) => (x.platform || "").includes(pn)); // i402 multi-platform campaign: any listed platform counts
                     if (plats402.length && (!parsed314 || !plats402.includes(parsed314.platform))) { setProofErr397({ ...proofErr397, [x.id]: t("proofWrongPlat314").replaceAll("{p}", plats402.join(" / ")) }); return; }
                     if (parsed314 && shown.some((o) => o.id !== x.id && parseProofLink314(o.proof || "")?.id === parsed314.id && parseProofLink314(o.proof || "")?.platform === parsed314.platform)) { setProofErr397({ ...proofErr397, [x.id]: t("dupProof314") }); return; } // i314 pass4 one post counts once
-                    setSending98(x.id);
+                    const forUid402 = uid402; setSending98(x.id);
                     if (live) {
                       try { await updateOrder(x.id, { proofLink: link, status: "proof_submitted" }); }
-                      catch { setSending98(""); setProofErr397({ ...proofErr397, [x.id]: t("loadErr83") }); return; }
+                      catch { if (uidRef402.current !== forUid402) return; setSending98(""); setProofErr397((v) => ({ ...v, [x.id]: t("loadErr83") })); return; }
+                      if (uidRef402.current !== forUid402) { try { const cur402 = JSON.parse(localStorage.getItem(proofDraftKey402) || "{}"); delete cur402[x.id]; localStorage.setItem(proofDraftKey402, JSON.stringify(cur402)); } catch {} return; } // overnight-local proof result/receipt/toast never land in next account; only A's own uid-scoped draft is cleared (server proof for A stands)
                       setReal((rows) => (rows ?? []).map((o) => o.id === x.id ? { ...o, proofLink: link, status: "proof_submitted" } : o));
                     } else {
                       const next = { ...sent, [x.id]: link }; setSent(next);
                       try { localStorage.setItem("bhuiyan-proof87", JSON.stringify(next)); } catch {}
                     }
-                    setSending98(""); setReceipt314({ ...receipt314, [x.id]: new Date().toLocaleString("en-GB", { timeZone: "Asia/Dhaka" }) }); // i314 receipt timestamp, BD time
-                    try { const d314 = { ...links }; delete d314[x.id]; localStorage.setItem("bhuiyan-proof-draft314", JSON.stringify(d314)); } catch {}
+                    setSending98(""); setReceipt314((v) => ({ ...v, [x.id]: new Date().toLocaleString("en-GB", { timeZone: "Asia/Dhaka" }) })); // i314 receipt timestamp, BD time
+                    try { const d314 = { ...links }; delete d314[x.id]; setLinks(d314); localStorage.setItem(proofDraftKey402, JSON.stringify(d314)); } catch {} // overnight-local submitted draft leaves state too, no resurrect
                     toast(t("proofSent74"));
                   }}><LineIcon name="upload" size={17} />{sending98 === x.id ? t("sending98") : x.canon === "revision" ? t("resubmit87") : t("submitProof74")}</button>
                 </span>{proofErr397[x.id] && <small className="err" role="alert">{proofErr397[x.id]}</small>}</>)}

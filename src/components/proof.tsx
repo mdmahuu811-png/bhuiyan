@@ -9,6 +9,7 @@ import {
   type RightsMap, type RightState, type ProofState,
 } from "@/lib/proof";
 import { toast } from "@/components/widgets";
+import { useAuth } from "@/lib/auth";
 
 const fmt = (n: number) => "$" + n.toLocaleString("en-US");
 const gray = { color: "var(--gray)", lineHeight: 1.7 } as const;
@@ -50,11 +51,13 @@ export function RightsMatrix({ value, onChange, frozenAt }: {
 export function LogoProofLedger({ orderId, initialLink = "", onSave }: {
   orderId: string; initialLink?: string; onSave?: (p: ProofState) => Promise<void>;
 }) {
-  const { t } = useLang();
-  const key = "bhuiyan-proof-" + orderId;
+  const { t } = useLang(); const { user } = useAuth();
+  const key = user ? `bhuiyan-proof-${orderId}:${user.uid}` : "bhuiyan-proof-" + orderId; // overnight-local proof ledger uid-scoped, never A->B (guest/demo legacy key; sign-out prefix-clear covers uid variants)
   const [p, setP] = useState<ProofState>(() => emptyProof(initialLink));
   const [entry, setEntry] = useState({ date: new Date().toISOString().slice(0, 10), source: "Live post link", views: "" });
   const [note397, setNote397] = useState<{msg:string;err?:boolean}|null>(null); // i397 inline status
+  const [seenKey402, setSeenKey402] = useState(key);
+  if (seenKey402 !== key) { setSeenKey402(key); setP(emptyProof(initialLink)); setEntry({ date: new Date().toISOString().slice(0, 10), source: "Live post link", views: "" }); setNote397(null); } // overnight-local previous account proof ledger never linger (render-time clear)
   useEffect(() => {
     try { const s = localStorage.getItem(key); if (s) setP({ ...emptyProof(initialLink), ...JSON.parse(s) }); } catch { /* fresh */ }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -79,13 +82,13 @@ export function LogoProofLedger({ orderId, initialLink = "", onSave }: {
       ))}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 14, marginTop: 16 }}>
         <div className="field"><label className="lbl">{t("proofLiveLink")}</label>
-          <input className="input" placeholder="https://…" value={p.liveLink} onChange={(e) => save({ ...p, liveLink: e.target.value })} /></div>
+          <input className="input" placeholder="https://…" aria-label={t("proofLiveLink")} value={p.liveLink} onChange={(e) => save({ ...p, liveLink: e.target.value })} /></div>
         <div className="field"><label className="lbl">{t("proofSeconds")}</label>
-          <input className="input" type="number" min={0} value={p.logoSeconds} onChange={(e) => save({ ...p, logoSeconds: +e.target.value })} /></div>
+          <input className="input" type="number" min={0} aria-label={t("proofSeconds")} value={p.logoSeconds} onChange={(e) => save({ ...p, logoSeconds: +e.target.value })} /></div>
         <div className="field"><label className="lbl">{t("proofPlacement")}</label>
-          <input className="input" value={p.placement} onChange={(e) => save({ ...p, placement: e.target.value })} /></div>
+          <input className="input" aria-label={t("proofPlacement")} value={p.placement} onChange={(e) => save({ ...p, placement: e.target.value })} /></div>
         <div className="field"><label className="lbl">{t("proofScreenshot")}</label>
-          <input className="input" placeholder="https://… (link until uploads open)" value={p.screenshotLink} onChange={(e) => save({ ...p, screenshotLink: e.target.value })} /></div>
+          <input className="input" placeholder="https://… (link until uploads open)" aria-label={t("proofScreenshot")} value={p.screenshotLink} onChange={(e) => save({ ...p, screenshotLink: e.target.value })} /></div>
       </div>
       <label style={{ display: "flex", gap: 10, alignItems: "center", margin: "6px 0" }}>
         <input type="checkbox" checked={p.disclosureShown} onChange={(e) => save({ ...p, disclosureShown: e.target.checked })} />
@@ -102,13 +105,13 @@ export function LogoProofLedger({ orderId, initialLink = "", onSave }: {
             <b>{e.views.toLocaleString("en-US")} views</b></div>))}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 12, marginTop: 12 }}>
         <div className="field"><label className="lbl">Date</label>
-          <input className="input" type="date" value={entry.date} onChange={(e) => setEntry({ ...entry, date: e.target.value })} /></div>
+          <input className="input" type="date" aria-label="Date" value={entry.date} onChange={(e) => setEntry({ ...entry, date: e.target.value })} /></div>
         <div className="field"><label className="lbl">Source</label>
-          <select className="input" value={entry.source} onChange={(e) => setEntry({ ...entry, source: e.target.value })}>
+          <select className="input" aria-label="Source" value={entry.source} onChange={(e) => setEntry({ ...entry, source: e.target.value })}>
             {["Live post link", "Platform analytics", "Screenshot + link"].map((s) => <option key={s}>{s}</option>)}
           </select></div>
         <div className="field"><label className="lbl">Views counted</label>
-          <input className="input" type="number" min={0} value={entry.views} placeholder="250000"
+          <input className="input" type="number" min={0} aria-label="Views counted" value={entry.views} placeholder="250000"
             onChange={(e) => setEntry({ ...entry, views: e.target.value })} /></div>
       </div>
       <button className="btn btn-ghost" style={{ marginTop: 8 }} onClick={() => {
@@ -120,13 +123,13 @@ export function LogoProofLedger({ orderId, initialLink = "", onSave }: {
       <h3 style={{ marginTop: 22 }}>🧮 {t("payableViews")}</h3>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: 12 }}>
         <div className="field"><label className="lbl">{t("ratePerMillion")}</label>
-          <input className="input" type="number" min={0} value={p.ratePerMillion || ""} placeholder="Your agreed rate"
+          <input className="input" type="number" min={0} aria-label={t("ratePerMillion")} value={p.ratePerMillion || ""} placeholder="Your agreed rate"
             onChange={(e) => save({ ...p, ratePerMillion: +e.target.value })} /></div>
         <div className="field"><label className="lbl">{t("capViews")}</label>
-          <input className="input" type="number" min={0} value={p.capViews || ""} placeholder="0 = no cap"
+          <input className="input" type="number" min={0} aria-label={t("capViews")} value={p.capViews || ""} placeholder="0 = no cap"
             onChange={(e) => save({ ...p, capViews: +e.target.value })} /></div>
         <div className="field"><label className="lbl">{t("thresholdViews")}</label>
-          <input className="input" type="number" min={0} value={p.thresholdViews || ""} placeholder="0 = none"
+          <input className="input" type="number" min={0} aria-label={t("thresholdViews")} value={p.thresholdViews || ""} placeholder="0 = none"
             onChange={(e) => save({ ...p, thresholdViews: +e.target.value })} /></div>
       </div>
       <div className="row"><span>{t("verifiedViewsLabel")}</span><b>{calc.verifiedViews.toLocaleString("en-US")}</b></div>

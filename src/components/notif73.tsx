@@ -25,15 +25,19 @@ export function Bell73() {
   const [open, setOpen] = useState(false);
   const [notifs, setNotifs] = useState<NotifDoc[]>([]); // i173: never flash demo badge before auth resolves
   const [live, setLive] = useState(false); const [loading394,setLoading394]=useState(false); // i394 no false-empty flash
+  const uid402 = user?.uid ?? null; const uidRef402 = useRef(uid402); uidRef402.current = uid402; const [seenUid402, setSeenUid402] = useState(uid402);
+  if (seenUid402 !== uid402) { setSeenUid402(uid402); setNotifs([]); setLive(false); setErr263(false); setTrunc263(false); setOpen(false); } // overnight-local account switch: previous account bell/badge never linger into next account
   const wrapRef = useRef<HTMLSpanElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!user) { setNotifs(demo ? demoNotifs : []); setLive(false); setLoading394(false); return; } setLoading394(true);
     // Real account: show only real notifications — empty stays empty,
     // never demo rows (Iteration 83 Overview functional fix).
-    fetchNotifications238(user.uid).then((r) => { setLoading394(false); // i263 error/truncation honest in bell too
+    let alive402 = true; // overnight-local stale bell fetch never overwrites next account
+    fetchNotifications238(user.uid).then((r) => { if (!alive402) return; setLoading394(false); // i263 error/truncation honest in bell too
       if (!r.ok) { setErr263(true); setLive(true); return; }
       setErr263(false); setNotifs(r.items); setLive(true); setTrunc263(!!r.truncated); });
+    return () => { alive402 = false; };
   }, [user, demo, retry263]);
   useEffect(() => {
     if (!open) return;
@@ -44,15 +48,15 @@ export function Bell73() {
   }, [open]);
   const unread = notifs.filter((n) => !n.read).length;
   async function markAll() {
-    const ids = notifs.filter((n) => !n.read).map((n) => n.id);
-    const prev263 = notifs; setNotifs(notifs.map((n) => ({ ...n, read: true })));
-    if (live && ids.length) { try { await markAllNotificationsRead(ids); } catch { setNotifs(prev263); setErr263(true); } } // i263 rollback, never false read
+    const forUid402 = uid402; const ids = notifs.filter((n) => !n.read).map((n) => n.id);
+    setNotifs((v) => v.map((n) => ids.includes(n.id) ? { ...n, read: true } : n));
+    if (live && ids.length) { try { await markAllNotificationsRead(ids); } catch { if (uidRef402.current !== forUid402) return; setNotifs((v) => v.map((n) => ids.includes(n.id) ? { ...n, read: false } : n)); setErr263(true); } } // i263 rollback; overnight-local bell actions apply only to the account that started them, rollback touches only those rows
   }
   async function openRow(n: NotifDoc) {
     setOpen(false);
     if (!n.read) {
-      const prev263 = notifs; setNotifs(notifs.map((x) => x.id === n.id ? { ...x, read: true } : x));
-      if (live) { try { await markNotificationRead(n.id); } catch { setNotifs(prev263); } } // i263 rollback
+      const forUid402 = uid402; setNotifs((v) => v.map((x) => x.id === n.id ? { ...x, read: true } : x));
+      if (live) { try { await markNotificationRead(n.id); } catch { if (uidRef402.current === forUid402) setNotifs((v) => v.map((x) => x.id === n.id ? { ...x, read: false } : x)); } } // i263 rollback; overnight-local only this row, never next account
     }
   }
   return (

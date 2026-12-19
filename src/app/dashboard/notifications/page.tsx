@@ -1,6 +1,6 @@
 "use client";
 import { safeInternalHref311 } from "@/lib/data"; // i311
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { DashShell } from "@/components/dash";
 import { demoNotifications, creators as demoCreators, campaigns as demoCampaigns } from "@/lib/data";
@@ -27,6 +27,9 @@ export default function P() {
   const [alerts, setAlerts] = useState<{ s: SavedSearch; creators: number; campaigns: number }[]>([]);
   const [alertsLive, setAlertsLive] = useState(false);
   const [status394, setStatus394] = useState<{msg:string;err?:boolean}|null>(null); const [alertsLoading394,setAlertsLoading394]=useState(true); const [filter394, setFilter394] = useState<"all"|"unread">("all"); // i394
+  const uid402 = user?.uid ?? null; const uidRef402 = useRef<string|null>(uid402); uidRef402.current = uid402; // overnight-local notification actions apply only to the account that started them
+  const [seenUid402, setSeenUid402] = useState(uid402);
+  if (seenUid402 !== uid402) { setSeenUid402(uid402); if (seenUid402) { setStatus394(null); setFilter394("all"); } } // overnight-local account switch: previous status/filter never linger into next account
   useEffect(() => {
     // i275 account switch/sign-out: previous account rows never linger
     setNotifs([]); setLive(false); setTruncated247(false); setAlerts([]); setAlertsLive(false);
@@ -62,17 +65,20 @@ export default function P() {
   async function markOne(n: NotifDoc) {
     const prev266 = notifs;
     setNotifs(notifs.map((x) => x.id === n.id ? { ...x, read: true } : x));
-    if (live) { try { await markNotificationRead(n.id); } catch { setNotifs(prev266); setStatus394({msg:L266,err:true}); } } // i266 rollback
+    const forUid402 = uid402;
+    if (live) { try { await markNotificationRead(n.id); } catch { if (uidRef402.current !== forUid402) return; setNotifs((v) => v.map((x) => x.id === n.id ? (prev266.find((p) => p.id === n.id) ?? x) : x)); setStatus394({msg:L266,err:true}); } } // i266 rollback; overnight-local only this row, never next account
   }
   async function markAll() {
     const prev266 = notifs;
     const unread = notifs.filter((n) => !n.read).map((n) => n.id);
     setNotifs(notifs.map((n) => ({ ...n, read: true })));
-    if (live && unread.length) { try { await markAllNotificationsRead(unread); setStatus394({msg:t("markAll73")}); } catch { setNotifs(prev266); setStatus394({msg:L266,err:true}); } } // i266 rollback, retry-safe
+    const forUid402 = uid402;
+    if (live && unread.length) { try { await markAllNotificationsRead(unread); if (uidRef402.current === forUid402) setStatus394({msg:t("markAll73")}); } catch { if (uidRef402.current !== forUid402) return; setNotifs((v) => v.map((x) => unread.includes(x.id) ? (prev266.find((p) => p.id === x.id) ?? x) : x)); setStatus394({msg:L266,err:true}); } } // i266 rollback, retry-safe; overnight-local only affected rows
   }
   async function removeAlert(id: string) {
     const prev398 = alerts; setAlerts(alerts.filter((a) => a.s.id !== id));
-    if (alertsLive) { try { await deleteSavedSearch(id); setStatus394({msg:"Alert removed"}); } catch { setAlerts(prev398); setStatus394({msg:"Could not remove — restored. Please try again.",err:true}); } }
+    const forUid402 = uid402;
+    if (alertsLive) { try { await deleteSavedSearch(id); if (uidRef402.current === forUid402) setStatus394({msg:"Alert removed"}); } catch { if (uidRef402.current !== forUid402) return; setAlerts((v) => v.some((a) => a.s.id === id) ? v : [...prev398.filter((a) => a.s.id === id), ...v]); setStatus394({msg:"Could not remove — restored. Please try again.",err:true}); } } // overnight-local restore only removed alert, never next account list
     else { try { const raw = JSON.parse(localStorage.getItem("bhuiyan-saved-searches") || "[]") as unknown[]; const idx = Number(id.replace("device-","")); if (!Number.isInteger(idx)) throw new Error("bad id"); localStorage.setItem("bhuiyan-saved-searches", JSON.stringify(raw.filter((_,i)=>i!==idx))); setStatus394({msg:"Alert removed"}); } catch { setAlerts(prev398); setStatus394({msg:"Could not remove — restored. Please try again.",err:true}); } } // i401 removed only when persisted
   }
   const unread = notifs.filter((n) => !n.read).length;

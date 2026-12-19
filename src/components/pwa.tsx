@@ -46,14 +46,15 @@ export function PwaInstall() {
     let dirty = false; let accepted = false; let reloaded402 = false;
     const reloadOnce402 = () => { if (reloaded402) return; reloaded402 = true; window.location.reload(); }; // i402 banner double reload guard: controllerchange + fallback timer fire once
     (window as unknown as { __iftopiaReloadOnce402?: () => void }).__iftopiaReloadOnce402 = reloadOnce402;
-    const onInput = (e: Event) => { if ((e.target as HTMLElement)?.closest?.("form")) dirty = true; }; // i401m search/filter typing is not unsaved form data
+    const onInput = (e: Event) => { if ((e.target as HTMLElement)?.closest?.("form")) { dirty = true; setArm399(false); } }; // overnight-local editing after arming needs fresh warning // i401m search/filter typing is not unsaved form data
     // i402 banner dirty custom controls: chip/switch/segmented buttons
     // and selects inside a form emit no input event, so an update
     // reload could lose them silently. change + custom-control click
     // inside a form, plus an explicit dirty event, all mark dirty.
     const onCustom402 = (e: Event) => { const el = e.target as HTMLElement;
-      if (el?.closest?.("form") && el.closest('button,[role="button"],[role="option"],[role="switch"],[role="radio"],[aria-pressed],[contenteditable="true"]')) dirty = true; };
-    const onDirty402 = () => { dirty = true; };
+      const hit402 = el?.closest?.('button,[role="button"],[role="option"],[role="switch"],[role="radio"],[aria-pressed],[contenteditable="true"]');
+      if (el?.closest?.("form") && hit402 && !(hit402 as HTMLButtonElement).type?.includes("reset") && !hit402.closest("[data-clean402]")) dirty = true; }; // i402 local: reset/clean never marks dirty
+    const onDirty402 = () => { dirty = true; setArm399(false); };
     // i402 React forms always preventDefault, so submit event can never
     // prove success. Success callbacks dispatch iftopia-form-saved402;
     // route change also clears (user intentionally left the form).
@@ -75,26 +76,27 @@ export function PwaInstall() {
       // a report counts as sent ONLY when server acks ok; failures
       // requeue with backoff (10s,20s,40s cap 120s, max 3 tries),
       // dropped reports increment overflow sent with next ack.
-      const w402 = window as unknown as { __errSent402?: Set<string>; __errQueue402?: { k: string; tries: number }[]; __errTimer402?: number; __errCount402?: number; __errOverflow402?: number };
+      const w402 = window as unknown as { __errSent402?: Set<string>; __errQueue402?: { k: string; tries: number; waits?: number }[]; __errTimer402?: number; __errCount402?: number; __errOverflow402?: number; __errInFlight402?: boolean };
       const sent402 = w402.__errSent402 ??= new Set();
       const queue402 = w402.__errQueue402 ??= [];
       if (w402.__errOverflow402 === undefined) { try { w402.__errOverflow402 = Math.min(10000, Math.max(0, +(localStorage.getItem("iftopia-err-overflow402") || "0") || 0)); } catch { w402.__errOverflow402 = 0; } } // i402 ceiling overflow survives session, sent next ack
       const bumpOverflow402 = (n: number) => { w402.__errOverflow402 = Math.min(10000, (w402.__errOverflow402 || 0) + n);
         try { localStorage.setItem("iftopia-err-overflow402", String(w402.__errOverflow402)); } catch {} };
-      const key402 = String(name).slice(0, 60) + "|" + window.location.pathname;
+      const path402 = window.location.pathname.replace(/\/(?:orders|campaigns|apply)\/[^/]+/g, "/$1/:id").slice(0, 200); // overnight-local no IDs in telemetry, schema length
+      const key402 = String(name).replace(/\|/g, "/").slice(0, 60) + "|" + path402;
       if (!sent402.has(key402) && !queue402.some((q) => q.k === key402)) {
         queue402.push({ k: key402, tries: 0 });
         if (queue402.length > 20) { queue402.shift(); bumpOverflow402(1); } // overflow counter, never silent
       }
-      const flush402 = () => { w402.__errTimer402 = undefined;
+      const flush402 = () => { w402.__errTimer402 = undefined; if (w402.__errInFlight402) { w402.__errTimer402 = window.setTimeout(flush402, 1000); return; } // overnight-local serial flush: throttle/cap not bypassable in parallel
         // i402 ceiling count: at the 30-send session cap remaining
         // reports are counted into persisted overflow, never silently
         // shifted away; next session's first ack carries the count.
         if ((w402.__errCount402 || 0) >= 30) { if (queue402.length) { bumpOverflow402(queue402.length); queue402.length = 0; } return; }
         const item = queue402.shift(); if (!item) return;
-        const [nm, pth] = item.k.split("|");
+        const [nm, pth] = item.k.split("|"); const sentOverflow402 = w402.__errOverflow402 || 0; w402.__errInFlight402 = true;
         fetch("/api/client-errors", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name: nm, path: pth, build: BUILD_ID, overflow: w402.__errOverflow402 || 0,
+          body: JSON.stringify({ name: nm, path: pth, build: BUILD_ID, overflow: sentOverflow402,
             orientation: window.innerWidth > window.innerHeight ? "landscape" : "portrait",
             device: window.matchMedia("(pointer:coarse)").matches ? "phone" : "desktop" }) })
           .then((r) => { if (!r.ok) { // i402 honour Retry-After (seconds or HTTP date), capped
@@ -103,14 +105,17 @@ export function PwaInstall() {
               const err402 = new Error("ack402") as Error & { wait402?: number };
               if (Number.isFinite(secs) && secs > 0) err402.wait402 = Math.min(120000, secs * 1000);
               throw err402; }
-            sent402.add(item.k); w402.__errCount402 = (w402.__errCount402 || 0) + 1; w402.__errOverflow402 = 0; // success ack
-            try { localStorage.removeItem("iftopia-err-overflow402"); } catch {}
+            sent402.add(item.k); w402.__errCount402 = (w402.__errCount402 || 0) + 1; w402.__errOverflow402 = Math.max(0, (w402.__errOverflow402 || 0) - sentOverflow402); // overnight-local subtract only sent overflow, in-flight bumps survive
+            try { if (w402.__errOverflow402) localStorage.setItem("iftopia-err-overflow402", String(w402.__errOverflow402)); else localStorage.removeItem("iftopia-err-overflow402"); } catch {}
             if (queue402.length && !w402.__errTimer402) w402.__errTimer402 = window.setTimeout(flush402, 10000); })
-          .catch((e402) => { item.tries += 1;
-            if (item.tries >= 3) { bumpOverflow402(1); }
-            else queue402.unshift(item); // retry with backoff
+          .catch((e402) => { const raWait402 = (e402 as { wait402?: number })?.wait402 || 0;
+            // i402 local-accumulate: server Retry-After wait is not a
+            // failed try (max 5 waits), else 429s burn all retries.
+            if (raWait402 && (item.waits = (item.waits || 0) + 1) <= 5) queue402.unshift(item);
+            else if (++item.tries >= 3) { bumpOverflow402(1); }
+            else if (!raWait402 || (item.waits || 0) > 5) queue402.unshift(item); // retry with backoff
             const wait402 = Math.max(Math.min(120000, 10000 * 2 ** item.tries), (e402 as { wait402?: number })?.wait402 || 0); // i402 Retry-After wins over backoff
-            if (queue402.length && !w402.__errTimer402) w402.__errTimer402 = window.setTimeout(flush402, wait402); }); };
+            if (queue402.length && !w402.__errTimer402) w402.__errTimer402 = window.setTimeout(flush402, wait402); }).finally(() => { w402.__errInFlight402 = false; }); };
       if (queue402.length && !w402.__errTimer402) w402.__errTimer402 = window.setTimeout(flush402, 0);
     } catch {} };
     window.addEventListener("error", onErr402, true); window.addEventListener("unhandledrejection", onErr402); // i402r12 capture: resource/chunk errors do not bubble
@@ -127,7 +132,7 @@ export function PwaInstall() {
         check(); const iv = setInterval(check, 60 * 60 * 1000);
         const onVis = () => { if (document.visibilityState === "visible") check(); };
         document.addEventListener("visibilitychange", onVis);
-        if (reg.waiting && !updateDismissed241()) setUpdateReady(reg.waiting);
+        if (reg.active && reg.waiting && !updateDismissed241()) setUpdateReady(reg.waiting); // overnight-local first install never shows spurious update banner
         reg.addEventListener("updatefound", () => {
           const w = reg.installing; if (!w) return;
           w.addEventListener("statechange", () => { if (w.state === "installed" && navigator.serviceWorker.controller && !updateDismissed241()) setUpdateReady(w); });
@@ -140,7 +145,7 @@ export function PwaInstall() {
     }
     (window as unknown as { __iftopiaAcceptUpdate?: () => void }).__iftopiaAcceptUpdate = () => { accepted = true; };
     (window as unknown as { __iftopiaFormDirty399?: () => boolean }).__iftopiaFormDirty399 = () => dirty; // i399 banner reads dirty
-    const on = (e: Event) => { e.preventDefault(); setDeferred(e as BIP); // i314 install sheet after a value moment, not on landing: cookie settled + 8s, dismiss snoozes 14d
+    const on = (e: Event) => { setDeferred(e as BIP); // overnight-local install UI removed: never suppress browser prompt // i314 install sheet after a value moment, not on landing: cookie settled + 8s, dismiss snoozes 14d
       const snoozed314 = Date.now() - (+(localStorage.getItem("bhuiyan-pwa-dismissed") || "0")) < 14*24*60*60*1000;
       /* i321 owner: install prompt UI removed, SW/manifest kept */ };
     window.addEventListener("beforeinstallprompt", on);

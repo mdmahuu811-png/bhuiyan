@@ -114,7 +114,8 @@ export const campaignDeadlineLabel = (c: Pick<Campaign, "deadline" | "deadlineDa
   if (p402.kind === "date")
     return deadlineLabel95(new Date(p402.iso + "T23:59:59+06:00")); // i311 Dhaka end-of-day
   const days = campaignDeadlineDays(c);
-  return deadlineLabel95(new Date(Date.now() + Math.max(0, days === 999 ? 0 : days) * 86400000));
+  if (days === 999) return String(c.deadline || ""); // i402 no-deadline never fabricates today
+  return deadlineLabel95(new Date(Date.now() + Math.max(0, days) * 86400000));
 };
 
 // i317 mirror of the visible localised FAQ (i18n faq1-5q63/a63, English);

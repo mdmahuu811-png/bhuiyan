@@ -6979,9 +6979,9 @@ body:has(.auth51) .lang82,body:has(.auth51) .lang-select,body:has(.auth51) [clas
  .ifto58-page .mascot-chat.ifto206-full{inset:0 0 calc(72px + env(safe-area-inset-bottom)) 0!important}
  .ifto58-page .mascot-msgs{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important}
  .ifto58-page .ifto206-composer{flex:none!important;flex-shrink:0!important}
- body:has(.ifto58-page textarea:focus) .tab307{transform:translateY(110%);pointer-events:none}
+ body:has(.ifto58-page textarea:focus) .tab307{transform:translateY(110%);pointer-events:none;visibility:hidden;transition:transform .2s ease,visibility 0s .2s} /* overnight-local keyboard-hidden tabbar not focusable/AT-visible */
  body:has(.ifto58-page textarea:focus) .ifto58-page .mascot-chat.ifto206-full{bottom:0!important;max-height:100dvh}
- .tab307{transition:transform .2s ease}
+ .tab307{transition:transform .2s ease,visibility 0s}
 }
 @media(prefers-reduced-motion:reduce){.tab307{transition:none}}
 
@@ -7550,7 +7550,7 @@ html[data-theme="dark"] input:-webkit-autofill,html[data-theme="dark"] input:-we
 @media(max-width:900px),(pointer:coarse) and (max-height:500px){
  .modal76-back{padding-bottom:var(--kb397,0px)}
  .modal76{max-height:calc(92dvh - var(--kb397,0px))}
- body:has(.dash input:focus,.dash textarea:focus,.dash select:focus) .tab307{transform:translateY(110%);pointer-events:none}
+ body:has(.dash input:focus,.dash textarea:focus,.dash select:focus) .tab307{transform:translateY(110%);pointer-events:none;visibility:hidden;transition:transform .2s ease,visibility 0s .2s} /* overnight-local keyboard-hidden tabbar not focusable/AT-visible */
  .dash input,.dash textarea,.dash select{scroll-margin-bottom:calc(var(--kb397,0px) + 84px)}
  .dash-in77:has(.empty394){display:flex;flex-direction:column;min-height:calc(100svh - 64px - 72px)}
  .empty394{flex:1;align-content:center}
@@ -8033,3 +8033,24 @@ html[data-theme="dark"] .pf306-cam,html[data-theme="dark"] .dash-in77 .pf306-cam
  .camp403-hero{grid-template-columns:minmax(0,1fr) 74px;column-gap:9px;padding:9px 11px 0}
  .camp403-logo{width:74px;height:28px}
 }
+/* overnight-local extra round: chat anchor, segmented 320, center ring, dark balance */
+.ifto58-page .mascot-chat.ifto206-full.kb-open397{inset:0 0 var(--kb397,0px) 0!important;height:auto!important}
+.ifto58-page .mascot-chat.ifto206-full.chat402-force:not(.kb-open397){height:calc(100svh - 72px - env(safe-area-inset-bottom))!important}
+@media(pointer:coarse) and (max-height:500px){.ifto58-page .mascot-chat.ifto206-full:not(.kb-open397){inset:0 0 calc(64px + env(safe-area-inset-bottom)) 0!important}.ifto58-page .mascot-chat.ifto206-full.chat402-force:not(.kb-open397){height:calc(100svh - 64px - env(safe-area-inset-bottom))!important}}
+html body .apps128-tabs .seg74 button,html body .e156-tabs .seg74 button{min-width:0!important;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:340px){.apps128-tabs .seg74 button svg,.e156-tabs .seg74 button svg{display:none}}
+.dash-in77[data-path="/dashboard/my-work"]>.tabs74>.seg74>button,.dash-in77[data-path="/dashboard/payment"]>.tabs74>.seg74>button{position:relative}
+.dash-in77[data-path="/dashboard/my-work"]>.tabs74>.seg74>button::after,.dash-in77[data-path="/dashboard/payment"]>.tabs74>.seg74>button::after{content:"";position:absolute;inset:-4px 0}
+.tab328-center{background:transparent!important}
+.tab328-center>img{width:100%!important;height:100%!important;object-fit:cover;border-radius:50%}
+.dash-in77[data-path="/dashboard/payment"] .earn181-txt{min-width:0}
+.dash-in77[data-path="/dashboard/payment"] .earn181-txt b{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+html[data-theme="dark"] .seg74 button.on{background:#6217ee;color:#fff;box-shadow:none}
+.camp403-cat{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.camp403-topright{flex:none}
+html[data-theme="dark"] .camp403,html[data-theme="dark"] .camp403-body,html[data-theme="dark"] .camp402a,html[data-theme="dark"] .camp402a-body{background:#17142b;border-color:#2a2640}
+html[data-theme="dark"] .ifto58-composer .ifto194-send-off{background:#2a2145!important;color:#8a849e}
+html[data-theme="dark"] .ifto58-composer .ifto194-mic{color:#a8b3c7}
+.tab328 a{min-width:0}
+.tab328 a .tab328-ico{width:min(56px,100%)}
+@media(pointer:coarse){.camp403-apply{min-height:44px}}

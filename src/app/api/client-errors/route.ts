@@ -5,13 +5,15 @@
 export const dynamic = "force-dynamic";
 const hits402 = new Map<string, number[]>();
 let global402: number[] = [];
-function limited402(ip: string): boolean { // i402r12 per-IP + global ceiling, stale keys pruned
+function limited402(ip: string): boolean { // overnight-local check before push, arrays capped: limiter itself must not be a DoS amplifier
   const now = Date.now();
-  global402 = global402.filter((t) => now - t < 60000); global402.push(now);
+  global402 = global402.filter((t) => now - t < 60000);
   const recent = (hits402.get(ip) || []).filter((t) => now - t < 60000);
-  recent.push(now); hits402.set(ip, recent);
+  const over = recent.length >= 20 || global402.length >= 600;
+  if (!over) { recent.push(now); global402.push(now); }
+  hits402.set(ip, recent.slice(-20));
   if (hits402.size > 2000) for (const [k, v] of hits402) { if (hits402.size <= 2000) break; if (!v.some((t) => now - t < 60000)) hits402.delete(k); }
-  return recent.length > 20 || global402.length > 600;
+  return over;
 }
 const clean402 = (v: unknown, max: number) =>
   typeof v === "string" ? v.replace(/[^\w\-./: ]/g, "").slice(0, max) : "";
@@ -23,8 +25,13 @@ export async function POST(req: Request): Promise<Response> {
   if (Number(req.headers.get("content-length") || 0) > 1024) return Response.json({ ok: false }, { status: 413 });
   let parsed402: unknown;
   try {
-    const raw = await req.text();
-    if (raw.length > 1024) return Response.json({ ok: false }, { status: 413 });
+    const reader402 = req.body?.getReader(); let raw = ""; // overnight-local stream cap: chunked body never fully buffered
+    if (reader402) { const dec = new TextDecoder(); let bytes402 = 0;
+      for (;;) { const { done, value } = await reader402.read(); if (done) break; bytes402 += value.length;
+        if (bytes402 > 1024) { await reader402.cancel().catch(() => {}); return Response.json({ ok: false }, { status: 413 }); }
+        raw += dec.decode(value, { stream: true }); }
+      raw += dec.decode();
+    } else raw = await req.text();
     parsed402 = JSON.parse(raw) as unknown;
   } catch { return Response.json({ ok: false }, { status: 400 }); }
   // i402 schema: null/array/string/number bodies and wrong field
@@ -37,15 +44,15 @@ export async function POST(req: Request): Promise<Response> {
   // before quota), never silently truncated into a fake report;
   // unknown fields rejected; path carries no query/hash (no PII).
   const bad402 = Object.keys(body).some((k) => !["name", "path", "build", "overflow", "orientation", "device"].includes(k))
-    || typeof body.name !== "string" || !body.name.trim() || body.name.length > 60
+    || typeof body.name !== "string" || !body.name.trim() || body.name.length > 60 || /[\u0000-\u001f\u007f]/.test(body.name)
     || typeof body.path !== "string" || !body.path.startsWith("/") || body.path.length > 200 || /[?#\s\u0000-\u001f]/.test(body.path)
-    || (body.build !== undefined && (typeof body.build !== "string" || body.build.length > 40))
+    || (body.build !== undefined && (typeof body.build !== "string" || body.build.length > 40 || /[^\w\-.]/.test(body.build)))
     || (body.overflow !== undefined && (!Number.isInteger(body.overflow) || (body.overflow as number) < 0 || (body.overflow as number) > 10000))
     || (body.orientation !== undefined && body.orientation !== "portrait" && body.orientation !== "landscape")
     || (body.device !== undefined && body.device !== "phone" && body.device !== "desktop");
   if (bad402) return Response.json({ ok: false }, { status: 400 });
   if (limited402(ip)) return Response.json({ ok: false }, { status: 429, headers: { "Cache-Control": "no-store", "Retry-After": "60" } });
-  const path = clean402(body.path, 80).split("?")[0];
+  const path = clean402(body.path, 200).split("?")[0];
   const event402 = {
     tag: "iftopia-client-error402",
     name: clean402(body.name, 60) || "Error",

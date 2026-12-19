@@ -162,6 +162,7 @@ export function EarningsView333({ embedded333 = false }: { embedded333?: boolean
         // i311 retry in same modal session: same key + payload verbatim,
         // no re-derivation from account/gross/held, no random reference.
         const r = await createPayoutDocIdempotent98(user.uid, attemptRef311.current.key, attemptRef311.current.payload);
+        if (uidRef152.current !== submitUid152) return false; // overnight-local payout completion never lands in next account (server payout for A stands)
         local.id = r.id;
         if (r.existed && r.doc) { setPayouts((ps) => [r.doc as PayoutDoc, ...ps.filter((x) => x.id !== r.id)]); setLastRef(r.doc.reference || local.reference || ""); }
         else { setPayouts((ps) => ps.some((x) => x.id === r.id) ? ps : [local, ...ps]); setLastRef(local.reference || ""); }
@@ -183,6 +184,7 @@ export function EarningsView333({ embedded333 = false }: { embedded333?: boolean
             ...(local.holderName ? { holderName: local.holderName } : {}) };
         attemptRef311.current = { key: key98, payload: payload311 };
         const r = await createPayoutDocIdempotent98(user.uid, key98, payload311);
+        if (uidRef152.current !== submitUid152) return false; // overnight-local payout completion never lands in next account (server payout for A stands)
         if (r.existed && r.doc) {
           // Truthful: show the server doc, toast, fresh key for next time.
           setPayouts((ps) => [r.doc as PayoutDoc, ...ps.filter((x) => x.id !== r.id)]);
@@ -197,8 +199,8 @@ export function EarningsView333({ embedded333 = false }: { embedded333?: boolean
       setAmount(""); setReqKey98(freshKey150()); attemptRef311.current = null; // i311 success clears attempt
       return true;
     } catch { // i152 ambiguous failure: reconcile list, never assume nothing was created
-      if (user && uidRef152.current === submitUid152) fetchMyPayouts98(user.uid).then((p) => { if (p.ok) setPayouts(p.items); }).catch(() => {});
-      setPayoutErr397(t("payoutFail88")); return false; }
+      if (user && uidRef152.current === submitUid152) fetchMyPayouts98(user.uid).then((p) => { if (p.ok && uidRef152.current === submitUid152) setPayouts(p.items); }).catch(() => {});
+      if (uidRef152.current === submitUid152) setPayoutErr397(t("payoutFail88")); return false; } // overnight-local payout error never shown to next account
     finally { if (uidRef152.current === submitUid152) setSending98(false); }
   }
   function openPayout(prefill?: { amount: number }) {

@@ -8,20 +8,24 @@ import { demoOrders, safeHttpHref311 } from "@/lib/data";
 import { fetchOrder, type OrderDoc } from "@/lib/store";
 import { DemoBadge } from "@/components/widgets";
 import { useLang } from "@/lib/i18n";
+import { useAuth } from "@/lib/auth";
 import { emptyProof, payableCalc, roiCalc, type ProofState } from "@/lib/proof";
 
 const fmt = (n: number) => "$" + n.toLocaleString("en-US");
 
 export default function P({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params); const { t } = useLang();
+  const { id } = use(params); const { t } = useLang(); const { user } = useAuth();
   const demo = demoOrders.find((x) => x.id === id);
   const [real, setReal] = useState<OrderDoc | null>(null); const [loaded397, setLoaded397] = useState(!!demo); const [retry397, setRetry397] = useState(0); // i397
   const [proof, setProof] = useState<ProofState>(emptyProof());
   const [spend, setSpend] = useState(0); const [views, setViews] = useState(0);
-  useEffect(() => { if (!demo) { setLoaded397(false); fetchOrder(id).then((o) => { setReal(o); if (o?.proof) setProof(o.proof); setLoaded397(true); }).catch(() => setLoaded397(true)); } }, [id, demo, retry397]);
+  const uid402 = user?.uid ?? null; const [seenUid402, setSeenUid402] = useState(uid402);
+  if (seenUid402 !== uid402) { setSeenUid402(uid402); setReal(null); setProof(emptyProof()); setSpend(0); setViews(0); setLoaded397(!!demo); } // overnight-local account switch: previous account ROI report never linger into next account
+  useEffect(() => { let alive402 = true; if (!demo) { setLoaded397(false); fetchOrder(id).then((o) => { if (!alive402) return; setReal(o); if (o?.proof) setProof(o.proof); setLoaded397(true); }).catch(() => { if (alive402) setLoaded397(true); }); } return () => { alive402 = false; }; }, [id, demo, retry397, uid402]); // overnight-local stale ROI fetch never overwrites next account
   useEffect(() => {
-    try { const s = localStorage.getItem("bhuiyan-proof-" + id); if (s) setProof({ ...emptyProof(), ...JSON.parse(s) }); } catch { /* fresh */ }
-  }, [id]);
+    try { const s = localStorage.getItem(user ? `bhuiyan-proof-${id}:${user.uid}` : "bhuiyan-proof-" + id); if (s) setProof({ ...emptyProof(), ...JSON.parse(s) }); } catch { /* fresh */ } // overnight-local proof ledger uid-scoped, never A->B
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, uid402]);
   const title = real ? real.title : demo ? demo.title : "Order";
   const withName = real ? real.withName : demo ? demo.with : "";
   const amount = real ? real.amount : demo ? demo.amount : 0;
@@ -69,10 +73,10 @@ export default function P({ params }: { params: Promise<{ id: string }> }) {
         <h3 style={{ marginTop: 22 }}>Preview with your own numbers</h3>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(190px,1fr))", gap: 14 }}>
           <div className="field"><label className="lbl">Spend ($)</label>
-            <input className="input" type="number" min={0} value={spend || ""} placeholder={String(amount)}
+            <input className="input" type="number" min={0} aria-label="Spend ($)" value={spend || ""} placeholder={String(amount)}
               onChange={(e) => setSpend(+e.target.value)} /></div>
           <div className="field"><label className="lbl">Views</label>
-            <input className="input" type="number" min={0} value={views || ""} placeholder="250000"
+            <input className="input" type="number" min={0} aria-label="Views" value={views || ""} placeholder="250000"
               onChange={(e) => setViews(+e.target.value)} /></div>
         </div>
         <p style={{ color: "var(--gray)", lineHeight: 1.7, fontSize: 14 }}>

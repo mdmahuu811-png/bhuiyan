@@ -31,6 +31,7 @@ export function WalletView333({ embedded333 = false }: { embedded333?: boolean }
   const [balErr275, setBalErr275] = useState(false); const [balRetry275, setBalRetry275] = useState(0); const [trunc311, setTrunc311] = useState(false); // i311 truncation surfaced like Earnings const [balRetry275, setBalRetry275] = useState(0); // i275 balance failure is visible + retryable, never silent dash
   const [shown, setShown] = useState<Record<string, boolean>>({}); const [confirmRemove, setConfirmRemove] = useState("");
   const mut177 = useRef(0); // local mutations during account sync
+  const uidRef402 = useRef<string | null>(uid); uidRef402.current = uid; // overnight-local push177 A->B guard
   // Account change / sign-out: reset reveal + editors, reload scoped wallet.
   useEffect(() => {
     if (loading) return;
@@ -53,9 +54,11 @@ export function WalletView333({ embedded333 = false }: { embedded333?: boolean }
   function push177(next: Wallet150) {
     mut177.current++;
     if (!uid) return;
-    savePayoutWallet177(uid, next).then((merged) => {
-      persistWallet150(uid, merged); setW(merged); setSyncErr397(false);
-    }).catch(() => setSyncErr397(true));
+    const forUid402 = uid; // overnight-local: async push result applies only if same account still active; after switch/sign-out it must not overwrite B's wallet UI nor resurrect A's cleared device key (server save for A already done)
+    savePayoutWallet177(forUid402, next).then((merged) => {
+      if (uidRef402.current !== forUid402) return;
+      persistWallet150(forUid402, merged); setW(merged); setSyncErr397(false);
+    }).catch(() => { if (uidRef402.current === forUid402) setSyncErr397(true); });
   }
   const readyCount = PAY75.filter((m) => ready150(m, w)).length;
   // i159 real balance/history from same ledger as Earnings (no fake/demo money for signed-in)

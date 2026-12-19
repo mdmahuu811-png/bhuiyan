@@ -210,7 +210,7 @@ function Inner() {
           <div className="field"><label className="lbl" htmlFor="name">Full name</label>
             <input id="name" className="input" required autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" /></div>
           <div className="field"><label className="lbl" htmlFor="email">Email</label>
-            <input id="email" className="input" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" /></div>
+            <input id="email" className="input" type="email" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" /></div>
           <div className="field"><label className="lbl" htmlFor="password">Password</label>
             <div className="pw82">
               <input id="password" className="input" type={show ? "text" : "password"} required minLength={8} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 8 characters" />
@@ -230,7 +230,7 @@ function Inner() {
         </>) : (<>
           <p style={{ color: "var(--gray)", fontSize: 14 }}>{t("creatorSignupNote")}</p>
           <div className="field"><label className="lbl" htmlFor="username">Username (your public profile link)</label>
-            <input id="username" className="input" required pattern="[a-z0-9_]{3,30}" value={username}
+            <input id="username" className="input" autoCapitalize="none" autoCorrect="off" spellCheck={false} required pattern="[a-z0-9_]{3,30}" value={username}
               onChange={(e) => { unameEdited398.current = true; setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "")); }} placeholder="yourname" />
             <small style={{ color: unameState === L286.unameTaken ? "#b91c1c" : "var(--gray)" }}>Iftopia…/{username || "yourname"} {unameState && `· ${unameState}`}</small></div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: 12 }}>
@@ -240,7 +240,7 @@ function Inner() {
           <details className="fold49"><summary>{t("optionalLinks49")}</summary>
           {(["facebook", "tiktok", "youtube"] as const).map((k) => ( // i232 FB/TikTok/YouTube only
             <div className="field" key={k}><label className="lbl" htmlFor={k}>{k[0].toUpperCase() + k.slice(1)} link</label>
-              <input id={k} className="input" type="url" value={links[k]} onChange={(e) => setLinks({ ...links, [k]: e.target.value })} placeholder={`https://${k}.com/yourpage`} /></div>
+              <input id={k} className="input" type="url" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={links[k]} onChange={(e) => setLinks({ ...links, [k]: e.target.value })} placeholder={`https://${k}.com/yourpage`} /></div>
           ))}
           </details>
           <div className="field"><span className="lbl">Languages you create in</span>

@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { IFTO179_POSTER, IFTO179_WORDMARK } from "@/lib/mascot-url224"; // i216 video lazy, not initial payload
 import { MascotVideo300 } from "@/components/mascot-video300"; // i300 no native play overlay, real autoplay
-const saveData314 = typeof navigator !== "undefined" && !!((navigator as any).connection?.saveData || /^(slow-)?2g$/.test((navigator as any).connection?.effectiveType || "")); // i314 pass5 low-end/data-saver: poster only, no video chunk fetch
-const video300Early = typeof window === "undefined" || saveData314 ? null : import("@/lib/mascot-video216").then((m) => m.IFTO179_VIDEO).catch(() => undefined); // i300 start clip fetch at module load so it plays inside the 4s splash on phone
+const saveData314 = typeof navigator !== "undefined" && !!((navigator as any).connection?.saveData || /^(slow-)?[23]g$/.test((navigator as any).connection?.effectiveType || "")); // i314 pass5 low-end/data-saver: poster only, no video chunk fetch
+const video300Early = typeof window === "undefined" || saveData314 || /^\/(login|signup|dashboard\/iftopia)(\/|$)/.test(window.location.pathname) || sessionStorage.getItem("iftopia-splash-seen402") ? null : import("@/lib/mascot-video216").then((m) => m.IFTO179_VIDEO).catch(() => undefined); // i300 start clip fetch at module load so it plays inside the 4s splash on phone
 
 // Iteration 179 (2026-12-16): splash exactly his reference
 // image — sharp video, exact iFTOPIA wordmark below (see

@@ -10,7 +10,7 @@
 // (applied/under review/shortlisted), row link + detail, brand/$-per-1M/
 // deadline/next step, search/platform filter/sort. Promoter-only, $ only.
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { DashShell, badgeCls, statusIcon401 } from "@/components/dash";
 import { campaigns, demoApplications, demoOrders, campaignMaxCap, campaignRate, campaignDeadlineLabel, campaignDeadlineDays } from "@/lib/data";
 import { useAuth } from "@/lib/auth";
@@ -57,6 +57,8 @@ export function ApplicationsView332({ embedded332 = false }: { embedded332?: boo
   const [withdrawErr315, setWithdrawErr315] = useState("");
   const [real, setReal] = useState<AppDoc[] | null>(null);
   const [tab, setTab] = useState("all"); const [off, setOff] = useState<string[]>([]); const [open, setOpen] = useState<string>(""); const [loadErr98, setLoadErr98] = useState(false); const [reload98, setReload98] = useState(0); const [truncated247, setTruncated247] = useState(false); const [orderKeys332, setOrderKeys332] = useState<string[]>([]);
+  const uid402 = user?.uid ?? null; const uidRef402 = useRef(uid402); uidRef402.current = uid402; const [seenUid402, setSeenUid402] = useState(uid402);
+  if (seenUid402 !== uid402) { setSeenUid402(uid402); setReal(null); setOff([]); setOpen(""); setLoadErr98(false); setTruncated247(false); setOrderKeys332([]); setWithdrawErr315(""); } // overnight-local account switch: previous account applications never linger into next account (render-time clear, no frame leak)
   // i200  All/Pending/Approved/Rejected each opens its OWN tab (view + ?tab= URL, deep-link/back-forward), like My Work i181.
   const TABS200 = ["all","pending","active"]; // i338 owner: All/Pending/Approved only, rejected records stay in All
   const openTab200 = (id: string) => { if (!TABS200.includes(id)) return; setOpen(""); setTab(id);
@@ -161,7 +163,7 @@ export function ApplicationsView332({ embedded332 = false }: { embedded332?: boo
                 // app-id-only never matched, so Applied stuck after withdraw.
                 const markWithdrawn230 = () => { try { const cur = JSON.parse(localStorage.getItem("bhuiyan-withdrawn98") || "[]") as string[];
                   localStorage.setItem("bhuiyan-withdrawn98", JSON.stringify([...new Set([...cur, a.id, a.campaignId].filter(Boolean))])); } catch {} };
-                if (live) { try { await updateApplicationStatus(a.id, "withdrawn"); setWithdrawErr315(""); } catch (e) { setWithdrawErr315(L315.withdrawFail); throw e; } markWithdrawn230(); setReal((rows106) => (rows106 ?? []).map((x) => x.id === a.id ? { ...x, status: "withdrawn" } : x)); } // i106 withdraw uses latest rows, not stale closure; i99 failed withdraw never shown withdrawn; i314 failed withdraw never toasts success; i315 specific failure note, not a load error
+                if (live) { const forUid402 = uid402; try { await updateApplicationStatus(a.id, "withdrawn"); } catch (e) { if (uidRef402.current !== forUid402) return; setWithdrawErr315(L315.withdrawFail); throw e; } if (uidRef402.current !== forUid402) return; setWithdrawErr315(""); markWithdrawn230(); setReal((rows106) => (rows106 ?? []).map((x) => x.id === a.id ? { ...x, status: "withdrawn" } : x)); } // overnight-local withdraw result/error/marker never land in next account (server withdraw for A stands) // i106 withdraw uses latest rows, not stale closure; i99 failed withdraw never shown withdrawn; i314 failed withdraw never toasts success; i315 specific failure note, not a load error
                 else { const next98 = [...off, a.id]; setOff(next98); markWithdrawn230(); }
               }} />
               {a.canon === "selected" && <small style={{ color: "var(--gray)", fontSize: 12.5, lineHeight: 1.5 }}>{L315.selectedNote}</small>}

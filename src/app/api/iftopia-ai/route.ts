@@ -25,18 +25,27 @@ const RATE_WINDOW_MS = 60000;
 // memory, so this slows abuse on a warm instance but is not a hard quota;
 // provider-side spend limits are still the real ceiling.
 const hits = new Map<string, number[]>();
-function rateLimited(ip: string, limit = RATE_LIMIT): boolean {
+// overnight-local: check ALL buckets, record ONLY when allowed. Recording
+// rejected attempts let continued polling extend its own lockout forever,
+// and || short-circuit meant ip/global never counted uid-limited traffic.
+function rateLimitedAll(buckets: [string, number][]): boolean {
   const now = Date.now();
-  const recent = (hits.get(ip) || []).filter((t) => now - t < RATE_WINDOW_MS);
-  recent.push(now);
-  hits.set(ip, recent);
+  const recent = buckets.map(([key, limit]) => ({
+    key, limit,
+    times: (hits.get(key) || []).filter((t) => now - t < RATE_WINDOW_MS),
+  }));
+  if (recent.some((b) => b.times.length >= b.limit)) {
+    for (const b of recent) hits.set(b.key, b.times);
+    return true;
+  }
+  for (const b of recent) { b.times.push(now); hits.set(b.key, b.times); }
   if (hits.size > 5000) { // i309 bounded even under rotating IPs: drop expired, then oldest
     for (const [key, times] of hits) {
       if (!times.some((t) => now - t < RATE_WINDOW_MS)) hits.delete(key);
     }
     for (const key of hits.keys()) { if (hits.size <= 5000) break; hits.delete(key); }
   }
-  return recent.length > limit;
+  return false;
 }
 
 const LANG_NAME: Record<string, string> = { en: "English", bn: "Bangla" }; // i309 owner decision: chat answers English/Bangla only
@@ -215,8 +224,10 @@ async function verifyFirebaseToken309(token: string): Promise<string | null> {
     if (head.alg !== "RS256" || !head.kid) return null;
     if (body.aud !== "bhuiyan-96435" || body.iss !== "https://securetoken.google.com/bhuiyan-96435") return null;
     if (!body.exp || body.exp * 1000 < Date.now() || !body.sub) return null;
-    if (!certCache309 || Date.now() - certCache309.at > 3600_000) {
-      const r = await fetch("https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com");
+    // overnight-local: refetch when kid unknown (Google cert rotation must
+    // not reject fresh tokens for up to an hour) and never hang on cert fetch.
+    if (!certCache309 || Date.now() - certCache309.at > 3600_000 || !certCache309.certs[head.kid]) {
+      const r = await fetch("https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com", { signal: AbortSignal.timeout(5000) });
       if (!r.ok) return null;
       certCache309 = { at: Date.now(), certs: (await r.json()) as Record<string, string> };
     }
@@ -277,7 +288,7 @@ export async function POST(req: Request): Promise<Response> {
   // (rotating IP no longer resets a uid quota, many uids behind one IP
   // still capped), plus a per-instance global ceiling. Shared-store
   // quota needs a new service; provider spend limit stays the ceiling.
-  if (rateLimited("uid:" + uid309) || rateLimited("ip:" + ip) || rateLimited("global402", 120))
+  if (rateLimitedAll([["uid:" + uid309, RATE_LIMIT], ["ip:" + ip, RATE_LIMIT], ["global402", 120]]))
     return json({ ok: false, reason: "rate_limited" }, 429, { "Retry-After": "60" });
 
   try {

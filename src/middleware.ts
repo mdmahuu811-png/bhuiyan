@@ -4,7 +4,7 @@ import { isReservedUsername } from "@/lib/ops18";
 // with HTTP 200 because the root loading boundary streams before the
 // [username] layout can call notFound(). Middleware answers a real 404
 // before streaming. Real top-level routes are never touched.
-const REAL227 = new Set(["about","accessibility","api","apple-icon","blog","calculator","campaigns","categories","checkout","claims","contact","creator-rules","creators","dashboard","faq","forgot-password","get-sponsor","get-started","help","hire-creator","icon","login","manifest.webmanifest","offline","opengraph-image","pricing","promoter-rules","privacy","referral","refund-policy","report","robots.txt","signup","sitemap.xml","status","terms","trust","view-verification","work-with-bhuiyan"]);
+const REAL227 = new Set(["about","accessibility","api","apply","apple-icon","blog","calculator","campaigns","categories","checkout","claims","contact","creator-rules","creators","dashboard","faq","forgot-password","get-sponsor","get-started","help","hire-creator","icon","login","manifest.webmanifest","offline","opengraph-image","pricing","promoter-rules","privacy","referral","refund-policy","report","robots.txt","signup","sitemap.xml","status","terms","trust","view-verification","work-with-bhuiyan"]);
 export function middleware(req: NextRequest) {
   const seg = req.nextUrl.pathname.split("/").filter(Boolean);
   let seg268 = seg[0] || ""; try { seg268 = decodeURIComponent(seg268); } catch { /* malformed escape stays raw */ } // i268 %61dmin must not slip past reserved 404 as soft-200

@@ -7394,8 +7394,8 @@ export async function syncPayoutWallet177(uid: string, local: Wallet150): Promis
     const curWallet324 = sanitizeWallet177(cur.payoutWallet177);
     const merged324 = mergeWallet177(local, curWallet324); // fresh merge inside tx
     return { patch: { payoutWallet177: merged324 },
-      changed: walletRecordChanged324({ ...curWallet324.nums, ...curWallet324.holders },
-        { ...merged324.nums, ...merged324.holders }) };
+      changed: walletRecordChanged324({ ...Object.fromEntries(Object.entries(curWallet324.nums).map(([k,v])=>["n:"+k,v])), ...Object.fromEntries(Object.entries(curWallet324.holders).map(([k,v])=>["h:"+k,v])) },
+        { ...Object.fromEntries(Object.entries(merged324.nums).map(([k,v])=>["n:"+k,v])), ...Object.fromEntries(Object.entries(merged324.holders).map(([k,v])=>["h:"+k,v])) }) };
   }, { sync324: true });
   return wrote324 ? merged : server;
 }
@@ -7410,8 +7410,8 @@ export async function savePayoutWallet177(uid: string, next: Wallet150): Promise
     const curWallet324 = sanitizeWallet177(cur.payoutWallet177);
     const merged324 = mergeWallet177(next, curWallet324);
     return { patch: { payoutWallet177: merged324 },
-      changed: walletRecordChanged324({ ...curWallet324.nums, ...curWallet324.holders },
-        { ...merged324.nums, ...merged324.holders }) };
+      changed: walletRecordChanged324({ ...Object.fromEntries(Object.entries(curWallet324.nums).map(([k,v])=>["n:"+k,v])), ...Object.fromEntries(Object.entries(curWallet324.holders).map(([k,v])=>["h:"+k,v])) },
+        { ...Object.fromEntries(Object.entries(merged324.nums).map(([k,v])=>["n:"+k,v])), ...Object.fromEntries(Object.entries(merged324.holders).map(([k,v])=>["h:"+k,v])) }) };
   });
   return merged;
 }

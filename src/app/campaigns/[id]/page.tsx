@@ -102,24 +102,26 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
   const [done, setDone] = useState(""); const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
   const [claim400, setClaim400] = useState<Record<string, string> | null>(null); // i400 guest draft claim consent
   const [owner401, setOwner401] = useState<string | null>(user?.uid ?? null);
-  if (owner401 !== (user?.uid ?? null)) { setOwner401(user?.uid ?? null); setF({ pitch: "", price: "", platform: "Facebook", platformLink: "", expectedViews: "", deliveryDate: "" }); setDone(""); setErr(""); setClaim400(null); } // i401 uid switch blanks in render, before restore/autosave effects can cross-write drafts
+  const uidRef402 = useRef<string | null>(user?.uid ?? null); uidRef402.current = user?.uid ?? null; // overnight-local async apply result applies only to the account that submitted
+  if (owner401 !== (user?.uid ?? null)) { setOwner401(user?.uid ?? null); setF({ pitch: "", price: "", platform: "Facebook", platformLink: "", expectedViews: "", deliveryDate: "" }); setDone(""); setErr(""); setClaim400(null); setBusy(false); } // overnight-local busy never carries across accounts // i401 uid switch blanks in render, before restore/autosave effects can cross-write drafts
   const draftKey400 = user ? `bhuiyan-apply-draft314:user:${user.uid}:${id}` : `bhuiyan-apply-draft314:guest:${id}`; // i400 account-scoped drafts
-  useEffect(() => { if (authLoading400) return; try { // i400 restore own draft only; guest draft needs consent, never overwrites account draft
-    const own = JSON.parse(localStorage.getItem(draftKey400) || "null");
-    const guestRaw = localStorage.getItem(`bhuiyan-apply-draft314:guest:${id}`) || localStorage.getItem("bhuiyan-apply-draft314:" + id);
-    const guest = guestRaw ? JSON.parse(guestRaw) : null;
+  useEffect(() => { if (authLoading400) return; // overnight-local each draft parsed in own try: one corrupt key never kills the other
+    const parse402 = (k: string) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { try { localStorage.removeItem(k); } catch {} return null; } };
+    const own = parse402(draftKey400);
+    const guest = parse402(`bhuiyan-apply-draft314:guest:${id}`) || parse402("bhuiyan-apply-draft314:" + id);
+    try {
     const applyDraft400 = (d: any) => { if (d && typeof d === "object") setF((v) => ({ ...v, pitch: String(d.pitch || ""), platform: ["Facebook","TikTok","YouTube"].includes(String(d.platform)) ? String(d.platform) : v.platform, platformLink: String(d.platformLink || ""), expectedViews: String(d.expectedViews || ""), deliveryDate: String(d.deliveryDate || "") })); };
     const guestHas401 = guest && typeof guest === "object" && [guest.pitch, guest.platform !== "Facebook" ? guest.platform : "", guest.platformLink, guest.expectedViews, guest.deliveryDate].some((v) => String(v || "").trim()); // i401m claim detection all 4+ fields
     if (own && typeof own === "object") { applyDraft400(own); if (user && guestHas401) setClaim400(guest); } // i401 guest draft never silently deleted when account draft exists; consent chooses
     else if (user && guestHas401) setClaim400(guest);
     else if (!user && guest) applyDraft400(guest);
   } catch {} }, [id, user?.uid, authLoading400]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (authLoading400) return; try { if (f.pitch || f.platformLink || f.expectedViews || f.deliveryDate || f.platform !== "Facebook") localStorage.setItem(draftKey400, JSON.stringify(f)); } catch {} }, [f, draftKey400, authLoading400]); // i400 autosave own key only
-  useEffect(() => { if (done) try { localStorage.removeItem(draftKey400); localStorage.removeItem(`bhuiyan-apply-draft314:guest:${id}`); localStorage.removeItem("bhuiyan-apply-draft314:" + id); } catch {} }, [done, draftKey400, id]); // submitted draft cleared
+  useEffect(() => { if (authLoading400) return; try { if (f.pitch || f.platformLink || f.expectedViews || f.deliveryDate || f.platform !== "Facebook") localStorage.setItem(draftKey400, JSON.stringify(f)); else localStorage.removeItem(draftKey400); } catch {} }, [f, draftKey400, authLoading400]); // overnight-local clearing all fields deletes draft, never resurrects
+  useEffect(() => { if (done && user) try { localStorage.removeItem(draftKey400); } catch {} }, [done, draftKey400, user]); // overnight-local only real signed-in submit clears own draft; demo preview + unclaimed guest draft survive
   const [confirmOpen, setConfirmOpen] = useState(false); const [applied, setApplied] = useState(false); const [appliedErr401, setAppliedErr401] = useState(false);
   useEffect(() => { setApplied(false); setConfirmOpen(false); setAppliedErr401(false); }, [user?.uid, id]); // i401 applied/confirm never carry across accounts
   useEffect(() => { // i262 signed-in server state is authoritative: rejected/withdrawn can reapply, device mark never overrides it
-    if (user) { fetchMyApplications(user.uid).then((mine) => { setApplied(mine.some((a) => a.campaignId === id && !/withdraw|reject|declin/i.test(a.status))); setAppliedErr401(false); }).catch(() => setAppliedErr401(true)); return; } // i401 already-applied check failure is visible, never silent duplicate risk
+    if (user) { let alive402 = true; fetchMyApplications(user.uid).then((mine) => { if (!alive402) return; setApplied(mine.some((a) => a.campaignId === id && !/withdraw|reject|declin/i.test(a.status))); setAppliedErr401(false); }).catch(() => { if (alive402) setAppliedErr401(true); }); return () => { alive402 = false; }; } // overnight-local stale account fetch never overwrites next account // i401 already-applied check failure is visible, never silent duplicate risk
     try { const wd230 = JSON.parse(localStorage.getItem("bhuiyan-withdrawn98") || "[]") as string[];
       if ((JSON.parse(localStorage.getItem("bhuiyan-applied") || "[]") as string[]).includes(id) && !wd230.includes(id)) setApplied(true); } catch {} }, [id, user]);
   useEffect(() => { setLoading(true); fetchCampaign(id).then(({ item, live, error398 }) => { setC(item); setLive(live); setLoadErr398(!!error398); }).catch(() => setLoadErr398(true)).finally(() => setLoading(false)); }, [id, retry398]);
@@ -148,9 +150,11 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
       if (doneIds.includes(id) && !wd230.includes(id)) { setErr(l.errDupDevice); return; } } catch {}
     if (!user && !demo) { router.push(`/signup?next=${encodeURIComponent(applyOnly355 ? `/campaigns/${id}/apply` : `/campaigns/${id}`)}`); return; } // i395 guest returns to Apply, draft kept
     setBusy(true);
+    const forUid402 = user?.uid ?? null; const still402 = () => uidRef402.current === forUid402; // overnight-local account switch mid-submit: server result stands, UI/navigation never lands on next account
     try {
       if (user) {
         const mine = await fetchMyApplications(user.uid);
+        if (!still402()) return;
         if (mine.some((a) => a.campaignId === id && !/withdraw|reject|declin/i.test(a.status))) {
           setErr(l.errDup);
           setApplied(true); setConfirmOpen(false); return;
@@ -160,12 +164,14 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
           price: 0, platformLink: f.platformLink.trim(), // i273 rate is campaign-set, never promoter-declared; profile link actually stored
           expectedViews: +f.expectedViews || 0, deliveryDate: f.deliveryDate, platform: f.platform, briefVersion: briefVersion(c!),
         });
+        if (!still402()) return; // overnight-local submitted for A, never show/route as B
         setDone(`${l.toastOk} (ref ${appId.slice(0, 8)}).`);
       } else setDone(l.doneDemo);
       try { const d = JSON.parse(localStorage.getItem("bhuiyan-applied") || "[]") as string[]; localStorage.setItem("bhuiyan-applied", JSON.stringify([...new Set([...d, id])]));
         const wd230 = JSON.parse(localStorage.getItem("bhuiyan-withdrawn98") || "[]") as string[]; localStorage.setItem("bhuiyan-withdrawn98", JSON.stringify(wd230.filter((x) => x !== id))); } catch {} // i230 fresh application clears withdrawn mark
       setApplied(true); setConfirmOpen(false); window.dispatchEvent(new Event("iftopia-form-saved402")); router.push("/dashboard/my-work?view=applications"); // i354 success -> My Applications, no toast
     } catch (e) { // i315 clear reason, never a bare save failure for known states
+      if (!still402()) return; // overnight-local A's submit error never shown to B
       const msg315 = (e as Error)?.message || "";
       const code315 = String((e as { code?: string })?.code || "");
       setErr(msg315 === "account-suspended315" ? l.errSuspended
@@ -205,7 +211,7 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
         <div className="camp76-meta">
           <span><LineIcon name="briefcase" size={17} />{c.brand}{c.platform ? ` · ${c.platform}` : ""}</span>
           {!sample221 && <span><LineIcon name="users" size={17} />{`${c.creatorsNeeded} ${l.needed}`}</span>}
-          {!sample221 && <span><LineIcon name="clock" size={17} />{t("ends94")} {campaignDeadlineLabel(c)} ({campaignDeadlineDays(c)} {t("daysLeft94")})</span>}
+          {!sample221 && <span><LineIcon name="clock" size={17} />{t("ends94")} {campaignDeadlineLabel(c)}{campaignDeadlineDays(c) >= 0 && campaignDeadlineDays(c) < 999 ? ` (${campaignDeadlineDays(c)} ${t("daysLeft94")})` : campaignDeadlineDays(c) < 0 ? ` (${t("overdue87")})` : ""}</span>}
         </div>
         <p className="camp76-desc">{c.desc}</p>
         <section className="camp76-sec"><h3>{t("requirements76")}</h3>
@@ -269,17 +275,17 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
           {!sample221 && <span><LineIcon name="clock" size={16} />{t("ends94")} {campaignDeadlineLabel(c)}</span>}
         </div>
         <h3>{l.applyH}</h3>
-        <p style={{ color: "var(--gray)", fontSize: 14 }}>{sample221 ? l.sampleSub295 : `${t("ends94")} ${campaignDeadlineLabel(c)} (${campaignDeadlineDays(c)} ${t("daysLeft94")}) · ${c.brand}`}</p>
+        <p style={{ color: "var(--gray)", fontSize: 14 }}>{sample221 ? l.sampleSub295 : `${t("ends94")} ${campaignDeadlineLabel(c)}${campaignDeadlineDays(c) >= 0 && campaignDeadlineDays(c) < 999 ? ` (${campaignDeadlineDays(c)} ${t("daysLeft94")})` : campaignDeadlineDays(c) < 0 ? ` (${t("overdue87")})` : ""} · ${c.brand}`}</p>
         {done ? <div className="ok">{done} <Link href="/dashboard/my-work?view=applications" style={{ fontWeight: 800 }}>{l.myApps}</Link></div> : (
           <form id="apply397-form" onSubmit={apply}><fieldset disabled={sample221} className={sample221 ? "sample-disabled258" : undefined} aria-describedby={sample221 ? "sample-form-note258" : undefined} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>{/* i232 sample read-only, i258 visibly disabled */}
-            {claim400 && <div className="ok" role="status" style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}><span style={{ flex: 1, minWidth: 200 }}>{{ en: "You wrote a draft before login. Use it? It replaces the draft saved in this account.", bn: "Login-এর আগে একটা draft লিখেছিলেন। ওটা ব্যবহার করবেন? এই account-এর saved draft বদলে যাবে।", hi: "Login से पहले आपने draft लिखा था। उपयोग करें? इस account का saved draft बदल जाएगा।", ne: "Login अघि तपाईंले draft लेख्नुभएको थियो। प्रयोग गर्ने? यो account को saved draft बदलिन्छ।" }[lang]}</span><button type="button" className="btn btn-purple" style={{ minHeight: 44 }} onClick={() => { setF((v) => ({ ...v, pitch: String(claim400.pitch || ""), platform: ["Facebook","TikTok","YouTube"].includes(String(claim400.platform)) ? String(claim400.platform) : v.platform, platformLink: String(claim400.platformLink || ""), expectedViews: String(claim400.expectedViews || ""), deliveryDate: String(claim400.deliveryDate || "") })); try { localStorage.removeItem(`bhuiyan-apply-draft314:guest:${id}`); localStorage.removeItem("bhuiyan-apply-draft314:" + id); } catch {} setClaim400(null); }}>{{ en: "Use draft", bn: "Draft ব্যবহার করুন", hi: "Draft उपयोग करें", ne: "Draft प्रयोग गर्नुहोस्" }[lang]}</button><button type="button" className="btn btn-ghost" style={{ minHeight: 44 }} onClick={() => { try { localStorage.removeItem(`bhuiyan-apply-draft314:guest:${id}`); localStorage.removeItem("bhuiyan-apply-draft314:" + id); } catch {} setClaim400(null); }}>{{ en: "Discard", bn: "বাদ দিন", hi: "हटाएँ", ne: "हटाउनुहोस्" }[lang]}</button></div>}
+            {claim400 && <div className="ok" role="status" style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}><span style={{ flex: 1, minWidth: 200 }}>{{ en: "You wrote a draft before login. Use it? It replaces the draft saved in this account.", bn: "Login-এর আগে একটা draft লিখেছিলেন। ওটা ব্যবহার করবেন? এই account-এর saved draft বদলে যাবে।", hi: "Login से पहले आपने draft लिखा था। उपयोग करें? इस account का saved draft बदल जाएगा।", ne: "Login अघि तपाईंले draft लेख्नुभएको थियो। प्रयोग गर्ने? यो account को saved draft बदलिन्छ।" }[lang]}</span><button type="button" className="btn btn-purple" style={{ minHeight: 44 }} onClick={() => { const claimed402 = { pitch: String(claim400.pitch || ""), price: "", platform: ["Facebook","TikTok","YouTube"].includes(String(claim400.platform)) ? String(claim400.platform) : "Facebook", platformLink: String(claim400.platformLink || ""), expectedViews: String(claim400.expectedViews || ""), deliveryDate: String(claim400.deliveryDate || "") }; try { localStorage.setItem(draftKey400, JSON.stringify(claimed402)); } catch { setErr("Could not save the draft on this device — your guest draft is kept, please try again."); return; } setF(claimed402); try { localStorage.removeItem(`bhuiyan-apply-draft314:guest:${id}`); localStorage.removeItem("bhuiyan-apply-draft314:" + id); } catch {} setClaim400(null); }}>{{ en: "Use draft", bn: "Draft ব্যবহার করুন", hi: "Draft उपयोग करें", ne: "Draft प्रयोग गर्नुहोस्" }[lang]}</button><button type="button" className="btn btn-ghost" style={{ minHeight: 44 }} onClick={() => { try { localStorage.removeItem(`bhuiyan-apply-draft314:guest:${id}`); localStorage.removeItem("bhuiyan-apply-draft314:" + id); } catch {} setClaim400(null); }}>{{ en: "Discard", bn: "বাদ দিন", hi: "हटाएँ", ne: "हटाउनुहोस्" }[lang]}</button></div>}
             {appliedErr401 && <div className="err" role="alert">Could not check whether you already applied — please check My Work before applying again.</div>}{err && <div className="err" role="alert" ref={(el)=>{ el?.scrollIntoView({block:"center",behavior:"smooth"}); }}>{err}</div>}
             <div className="field"><label className="lbl" htmlFor="pitch">{l.pitch}</label>
               <textarea id="pitch" className="input" rows={3} required maxLength={2000} value={f.pitch} onChange={(e) => setF({ ...f, pitch: e.target.value })} placeholder={l.pitchPh} /></div>
             <div className="field"><label className="lbl" htmlFor="platform354">Platform</label>
               <select id="platform354" className="input" value={f.platform} onChange={(e) => setF({ ...f, platform: e.target.value })}><option>Facebook</option><option>TikTok</option><option>YouTube</option></select></div>
             <div className="field"><label className="lbl" htmlFor="plink">{l.plink}</label>
-              <input id="plink" className="input" type="url" required value={f.platformLink} onChange={(e) => setF({ ...f, platformLink: e.target.value })} placeholder={f.platform === "TikTok" ? "https://tiktok.com/@yourhandle" : f.platform === "YouTube" ? "https://youtube.com/@yourchannel" : "https://facebook.com/yourpage"} /></div>
+              <input id="plink" className="input" type="url" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} required value={f.platformLink} onChange={(e) => setF({ ...f, platformLink: e.target.value })} placeholder={f.platform === "TikTok" ? "https://tiktok.com/@yourhandle" : f.platform === "YouTube" ? "https://youtube.com/@yourchannel" : "https://facebook.com/yourpage"} /></div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
               <div className="field"><label className="lbl" htmlFor="views">{l.views}</label>
                 <input id="views" className="input" type="number" min={1} max={1000000000} step={1} inputMode="numeric" required value={f.expectedViews} onChange={(e) => setF({ ...f, expectedViews: e.target.value })} placeholder="150000" /></div>

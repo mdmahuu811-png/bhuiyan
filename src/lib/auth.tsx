@@ -24,11 +24,15 @@ export function clearDeviceAccountState(uid?: string | null) {
     DEVICE_KEYS311.forEach((k) => localStorage.removeItem(k));
     Object.keys(localStorage).filter((k) =>
       DEVICE_PREFIX311.some((pre) => k.startsWith(pre))
-      || (uid && (k === `bhuiyan-wallet131:${uid}` || k === `bhuiyan-profile:${uid}` || k === `bhuiyan-profile-pct:${uid}` || k.startsWith(`bhuiyan-apply-draft314:user:${uid}:`)))
+      || (uid && (k === `bhuiyan-wallet131:${uid}` || k === `bhuiyan-profile:${uid}` || k === `bhuiyan-profile-pct:${uid}` || k === `bhuiyan-settings149:${uid}` || k === `bhuiyan-saved-campaigns:${uid}` || k === `bhuiyan-saved:${uid}` || k === `bhuiyan-check329:${uid}` || k.startsWith(`bhuiyan-apply-draft314:user:${uid}:`))) // overnight-local uid keys incl cached phone never survive sign-out
     ).forEach((k) => localStorage.removeItem(k));
     if (uid) localStorage.setItem("bhuiyan-chat-sealed238", uid); // delayed chat write cannot recreate history
+    if (uid && localStorage.getItem("bhuiyan-last-uid402") === uid) localStorage.removeItem("bhuiyan-last-uid402"); // overnight-local marker consumed
+    ["iftopia-admin-payout-run388", "iftopia-admin-lite388"].forEach((k) => localStorage.removeItem(k));
   } catch { /* private mode */ }
-  try { sessionStorage.removeItem("bhuiyan-demo"); } catch {}
+  try { sessionStorage.removeItem("bhuiyan-demo"); sessionStorage.removeItem("iftopia-claim-session402");
+    Object.keys(sessionStorage).filter((k) => k.startsWith("draft367-")).forEach((k) => sessionStorage.removeItem(k)); // overnight-local unsent chat draft never survives sign-out
+  } catch {}
 }
 type AuthState = { user: { uid: string; email: string | null; name: string; photoURL?: string | null; emailVerified?: boolean; providers?: string[] } | null; role: Role; loading: boolean; demo: boolean; setDemo: (v: boolean) => void };
 const Ctx = createContext<AuthState>({ user: null, role: "creator", loading: true, demo: false, setDemo: () => {} });
@@ -59,10 +63,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         try { await Promise.race([(auth as { authStateReady?: () => Promise<void> }).authStateReady?.() ?? Promise.resolve(), new Promise((r) => setTimeout(r, 12000))]); } catch {}
         unsub = onAuthStateChanged(auth, async (u) => {
           const myGen252 = ++gen252;
-          if (!u) { if (prevUid311) clearDeviceAccountState(prevUid311); prevUid311 = null; // i311 sign-out clears device state (not first-load null)
-            setUser(null); setRole("creator"); setLoading(false); if (prevUid311) { setDemoState(false); try { sessionStorage.removeItem("bhuiyan-demo"); } catch {} } return; } // i314 first-load null keeps demo preview; i309 demo cleared only on real sign-out/account switch
+          if (!u) { const departed402 = prevUid311 || (() => { try { return localStorage.getItem("bhuiyan-last-uid402"); } catch { return null; } })(); // overnight-local other-tab/expired sign-out: first null still clears prior account, pure guest has no marker
+            if (departed402) clearDeviceAccountState(departed402); prevUid311 = null;
+            setUser(null); setRole("creator"); setLoading(false); if (departed402) { setDemoState(false); try { sessionStorage.removeItem("bhuiyan-demo"); } catch {} } return; }
           if (prevUid311 && prevUid311 !== u.uid) clearDeviceAccountState(prevUid311); // i311 uid A->B
-          prevUid311 = u.uid;
+          prevUid311 = u.uid; try { localStorage.setItem("bhuiyan-last-uid402", u.uid); } catch {} // overnight-local marker for expired/other-tab sign-out
           try { if (localStorage.getItem("bhuiyan-chat-sealed238") === u.uid)
             localStorage.removeItem("bhuiyan-chat-sealed238"); } catch {} // i312 same user back: chat saving unsealed
           setDemoState(false); try { sessionStorage.removeItem("bhuiyan-demo"); } catch {} // i311 demo cleared on real sign-in

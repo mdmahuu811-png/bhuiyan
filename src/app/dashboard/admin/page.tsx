@@ -2773,7 +2773,7 @@ export default function P() {
         {itemMiss398 && item329 === itemMiss398 &&
           <p className="adm324-warn" role="status">⚠️ Linked item {itemMiss398} is not in the loaded list — Load more or search for it. / Linked item লোড করা তালিকায় নেই — Load more/search করুন।
             <button type="button" className="btn btn-ghost" style={{ marginLeft: 8, minHeight: 44 }}
-              onClick={() => setItemMiss398("")}>✖</button></p>}
+              aria-label="Dismiss linked-item warning / বাদ দিন" onClick={() => setItemMiss398("")}>✖</button></p>}
         {result362 && <div role={result362.ok ? "status" : "alert"}
           className={(result362.ok ? "adm324-warn" : "adm308-err") + " adm371-result"}>
           {result362.ok ? "✔" : "⛔"} {result362.text}

@@ -2,7 +2,7 @@
 // Guest report/block flow (iteration 9): no account needed, receipt
 // reference + status lookup. Server sync needs the iteration-9 rules
 // redeploy; until then the report is kept on this device and labelled so.
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useAuth } from "@/lib/auth";
@@ -39,8 +39,10 @@ function Inner() {
   });
   const [receipt, setReceipt] = useState(""); const [synced, setSynced] = useState(false);
   const [busy, setBusy] = useState(false); const [err, setErr] = useState(""); const [copyNote398, setCopyNote398] = useState("");
+  const uid402 = user?.uid ?? null; const uidRef402 = useRef<string|null>(uid402); uidRef402.current = uid402; const [seenUid402, setSeenUid402] = useState(uid402); const lookupSeq402 = useRef(0);
   const [lookup, setLookup] = useState(q.get("ref") || "");
   const [found, setFound] = useState<ReportDoc | null>(null); const [lookupMsg, setLookupMsg] = useState("");
+  if (seenUid402 !== uid402) { setSeenUid402(uid402); if (seenUid402) { setReceipt(""); setSynced(false); setBusy(false); setErr(""); setCopyNote398(""); setFound(null); setLookupMsg(""); setLookup(""); setF((v) => ({ ...v, detail: "", evidenceLink: "", contact: "" })); } } // overnight-local previous account report receipt/form never linger into next account (guest form kept on login)
   useEffect(() => { if (q.get("ref")) doLookup(q.get("ref")!); /* eslint-disable-next-line */ }, []);
 
   async function submit(e: React.FormEvent) {
@@ -49,7 +51,7 @@ function Inner() {
     if (f.block && !f.targetId.trim()) { setErr(d287.blockId); return; }
     const extraErrs = validateReportExtra(f.targetId, f.urgency, f.evidenceLink);
     if (extraErrs.length) { setErr(t(extraErrs[0])); return; }
-    setBusy(true);
+    setBusy(true); const forUid402 = uid402; // overnight-local report receipt applies only to the account that started it (guest kept)
     const ref = newReportRef();
     const payload = { targetType: f.targetType, targetId: f.targetId, targetName: f.targetName,
       reason: f.reason, detail: f.detail.trim(), evidenceLink: f.evidenceLink,
@@ -63,14 +65,16 @@ function Inner() {
         if (!blocked.includes(f.targetId)) localStorage.setItem("bhuiyan-blocked", JSON.stringify([...blocked, f.targetId]));
       }
     } catch { /* device storage unavailable */ }
-    try { await createReportDoc(ref, user?.uid || "guest", payload); setSynced(true); }
-    catch { setSynced(false); }
-    setReceipt(ref); setBusy(false); // i398 receipt panel is the inline confirmation
+    let ok402 = false;
+    try { await createReportDoc(ref, user?.uid || "guest", payload); ok402 = true; } catch { ok402 = false; }
+    if (!forUid402 || uidRef402.current === forUid402) { setSynced(ok402); setReceipt(ref); setBusy(false); } // i398 receipt panel is the inline confirmation
   }
 
   async function doLookup(ref: string) {
+    const seq402 = ++lookupSeq402.current; const forUid402 = uid402; // overnight-local slower earlier lookup never overwrites a newer one
     setLookupMsg("Checking…"); setFound(null);
     const remote = await fetchReportStatus(ref);
+    if (lookupSeq402.current !== seq402 || (forUid402 && uidRef402.current !== forUid402)) return;
     if (remote) { setFound(remote); setLookupMsg(""); return; }
     try {
       const mine = JSON.parse(localStorage.getItem("bhuiyan-my-reports") || "[]") as Record<string, string>[];
@@ -122,7 +126,7 @@ function Inner() {
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 14 }}>
             <div className="field"><label className="lbl" htmlFor="rid">{t("repTargetId")}</label>
-              <input id="rid" className="input" value={f.targetId} maxLength={80}
+              <input id="rid" className="input" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={f.targetId} maxLength={80}
                 onChange={(e) => setF({ ...f, targetId: e.target.value })} placeholder="ORD-… / campaign ID" /></div>
             <div className="field"><label className="lbl" htmlFor="ru">{t("repUrgency")}</label>
               <select id="ru" className="input" value={f.urgency} onChange={(e) => setF({ ...f, urgency: e.target.value })}>
@@ -139,7 +143,7 @@ function Inner() {
               placeholder="Dates, links, what was agreed and what actually happened…" /></div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 14 }}>
             <div className="field"><label className="lbl" htmlFor="re">Evidence link (optional)</label>
-              <input id="re" className="input" maxLength={500} placeholder="https://…" value={f.evidenceLink}
+              <input id="re" className="input" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={500} placeholder="https://…" value={f.evidenceLink}
                 onChange={(e) => setF({ ...f, evidenceLink: e.target.value })} /></div>
             <div className="field"><label className="lbl" htmlFor="rc">{t("reportContact")}</label>
               <input id="rc" className="input" maxLength={160} value={f.contact} onChange={(e) => setF({ ...f, contact: e.target.value })}
@@ -163,7 +167,7 @@ function Inner() {
       <section className="panel" style={{ marginTop: 22 }} aria-label={t("reportStatus")}>
         <h3>{t("reportStatus")}</h3>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          <input className="input" style={{ flex: 1, minWidth: 220 }} placeholder="RPT-XXXXXXXXXX"
+          <input className="input" autoCapitalize="characters" autoCorrect="off" spellCheck={false} style={{ flex: 1, minWidth: 220 }} placeholder="RPT-XXXXXXXXXX"
             aria-label="Report receipt reference" value={lookup} onChange={(e) => setLookup(e.target.value)} />
           <button className="btn btn-ghost" onClick={() => lookup.trim() && doLookup(lookup)}>Check</button>
         </div>

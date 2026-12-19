@@ -203,17 +203,17 @@ export function Footer() {
 }
 
 export function CreatorCard({ c }: { c: Creator }) {
-  const { t, lang } = useLang(); const demo243 = c.id.startsWith("demo-"); // i243 demo never verified/saveable trust
+  const { t, lang } = useLang(); const { user: savedUser402 } = useAuth(); const savedKey402 = savedUser402 ? `bhuiyan-saved:${savedUser402.uid}` : "bhuiyan-saved"; const demo243 = c.id.startsWith("demo-"); // i243 demo never verified/saveable trust; overnight-local saved promoter hearts uid-scoped, guest legacy key
   const initials = c.name.split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join("") || "?"; // i104 double-space name never blanks avatar
   const ppm = pricePerMillion(c);
   const [saved, setSaved] = useState(false); const [saveErr401, setSaveErr401] = useState(false);
-  useEffect(() => { try { const v = JSON.parse(localStorage.getItem("bhuiyan-saved") || "[]"); setSaved(Array.isArray(v) && v.includes(c.username ?? c.id)); } catch {} }, [c.id, c.username]); // i104 non-array saved never substring-matches
+  useEffect(() => { try { const v = JSON.parse(localStorage.getItem(savedKey402) || "[]"); setSaved(Array.isArray(v) && v.includes(c.username ?? c.id)); } catch { setSaved(false); } }, [c.id, c.username, savedKey402]); // i104 non-array saved never substring-matches; overnight-local re-read on account switch
   function toggleSave(e: React.MouseEvent) {
     e.preventDefault(); e.stopPropagation();
     const key = c.username ?? c.id;
-    let cur: string[] = []; try { const v = JSON.parse(localStorage.getItem("bhuiyan-saved") || "[]"); if (Array.isArray(v)) cur = v.filter((x) => typeof x === "string"); } catch {} // i104 corrupt saved never crashes toggle
-    const next = saved ? cur.filter((x) => x !== key) : [...new Set([...cur, key])];
-    try { localStorage.setItem("bhuiyan-saved", JSON.stringify(next)); setSaved(!saved); setSaveErr401(false); } catch { setSaveErr401(true); } // i401 heart truthful + visible fail
+    let cur: string[] = []; try { const v = JSON.parse(localStorage.getItem(savedKey402) || "[]"); if (Array.isArray(v)) cur = v.filter((x) => typeof x === "string"); } catch {} // i104 corrupt saved never crashes toggle
+    const next = cur.includes(key) ? cur.filter((x) => x !== key) : [...new Set([...cur, key])]; // overnight-local toggle from stored truth, stale saved state after account switch cannot invert
+    try { localStorage.setItem(savedKey402, JSON.stringify(next)); setSaved(next.includes(key)); setSaveErr401(false); } catch { setSaveErr401(true); } // i401 heart truthful + visible fail
   }
   return (
     <article className="card creator" style={{ position: "relative" }}>

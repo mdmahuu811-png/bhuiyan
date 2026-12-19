@@ -3190,7 +3190,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  notif=readFileSync('src/app/dashboard/notifications/page.tsx','utf8'),i18n=readFileSync('src/lib/i18n.tsx','utf8'),
  inv=readFileSync('src/app/dashboard/orders/[id]/invoice/page.tsx','utf8'),mascot=readFileSync('src/components/mascot.tsx','utf8');
  ok('i263 notifications destination label 4 languages',dest.includes('notifications: "your notifications"')&&dest.includes('আপনার নোটিফিকেশন')&&dest.includes('notifications: "notifications"'));
- ok('i263 bell error truncated rollback never false read',bell.includes('fetchNotifications238')&&bell.includes('not an empty inbox')&&bell.includes('setNotifs(prev263)')&&bell.includes('trunc263'));
+ ok('i263 bell error truncated rollback never false read',bell.includes('fetchNotifications238')&&bell.includes('not an empty inbox')&&bell.includes('rollback touches only those rows')&&bell.includes('trunc263'));
  ok('i263 notifications markall only unread no push promise',notif.includes('{unread > 0 && <button')&&notif.includes('Push delivery is not switched on yet')&&!notif.includes('Instant push alerts switch on'));
  ok('i263 settings language device-local dark disabled phone not verified',i18n.includes('Saved on this device')&&i18n.includes('not yet synced to your account')&&i18n.includes('Coming later — disabled for now')&&i18n.includes('Saving it does not verify it'));
  ok('i263 orders support no order-room held claim',inv.includes('Back to your order')&&!inv.includes('order room')&&mascot.includes('Open your order in My Work')&&mascot.includes('earnings stay Pending'));
@@ -3980,7 +3980,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
   dt314=readFileSync('src/lib/data.ts','utf8'),pw314=readFileSync('src/components/pwa.tsx','utf8'),
   mf314=readFileSync('src/app/manifest.ts','utf8'),gl314=readFileSync('src/app/globals.css','utf8'),
   bd314=readFileSync('src/lib/build.ts','utf8'),cd314=readFileSync('src/app/campaigns/[id]/page.tsx','utf8');
- ok('i314 demo survives first-load null auth',au314.includes('first-load null keeps demo preview')&&au314.includes('if (prevUid311) { setDemoState(false)'));
+ ok('i314 demo survives first-load null auth',au314.includes('pure guest has no marker')&&au314.includes('if (departed402) { setDemoState(false)')); // overnight-local marker semantics, demo kept for pure guest
  ok('i314 More tab active on non-tab dashboard pages (i328: no tab active, drawer carries them)',ds314.includes('show no tab active')&&ds314.includes('aria-current={on314?"page":undefined}')&&gl314.includes('.tab307 button.on{color:var(--purple);background:var(--lav)}'));
  ok('i314 sample-* labelled sample never apply', R340("src/components/ui.tsx").includes('c.id.startsWith("sample-")') && R340("src/app/campaigns/[id]/page.tsx").includes('id.startsWith("sample-")') && R340("src/lib/data.ts").includes("isSampleCampaign217")); // i340 triage [sample-fix]: owner i331-i338 intentional change, core/lock kept
  ok('i314 closed campaign detail not not-found',st314.includes('closed/completed/expired detail shows closed state')&&!st314.includes('"cancelled","canceled","closed","completed","expired"].includes(String(item252.status'));
@@ -4007,7 +4007,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i314 money clock existing states amounts only', !R340("src/components/earnings333.tsx").includes("totalEarned149") && R340("src/app/globals.css").includes(".clock314")); // i340 triage [instruction-i335]: owner i331-i338 intentional change, core/lock kept
  ok('i314 splash preload theatre 4s lock', R340("src/components/splash.tsx").includes("router314.prefetch") && R340("src/components/splash.tsx").includes('hold = r ? 350 : window.location.pathname === "/" ? 3700 : 0')); // i352 guard follows i350 owner cleanup, core kept
  ok('i314 anti-scam pin line signup wallet', R340("src/app/globals.css").includes(".scam314") && R340("src/components/wallet333.tsx").includes("PAY75.map")); // i340 triage [instruction-i335]: owner i331-i338 intentional change, core/lock kept
- ok('i314 apply draft autosave restore clear',cd314.includes('bhuiyan-apply-draft314')&&cd314.includes('submitted draft cleared'));
+ ok('i314 apply draft autosave restore clear',cd314.includes('bhuiyan-apply-draft314')&&cd314.includes('only real signed-in submit clears own draft')); // overnight-local demo/guest draft survive
  ok('i314 browse qualify url scroll banglish',bc314.includes('qualify314')&&bc314.includes('bhuiyan-browse-scroll314')&&bc314.includes('alias314')&&bc314.includes('URL state'));
  ok('i314 card rate largest mobile',gl314.includes('.camp109-rate{font-size:22px!important;color:var(--purple)'));
  ok('i314 proof platform check paste draft receipt',od314.includes('proofWrongPlat314')&&od314.includes('bhuiyan-proof-draft314')&&od314.includes('proofReceipt314')&&od314.includes('clipboard.readText'));
@@ -6479,7 +6479,7 @@ ok("i402r12 sw dirty-gate no unconditional skipWaiting telemetry capture rate au
   && R340("src/components/pwa.tsx").includes('addEventListener("error", onErr402, true)')
   && R340("src/components/pwa.tsx").includes("queue+cooldown")
   && R340("src/app/api/client-errors/route.ts").includes("x-real-ip")
-  && R340("src/app/api/client-errors/route.ts").includes("global402.length > 600")
+  && R340("src/app/api/client-errors/route.ts").includes("global402.length >= 600")
   && R340("src/lib/store.ts").includes("audit-outbox-overflow402r12")
   && (R340("scripts/selftest.mjs").split("ALL " + "PASS").length - 1) === 1);
 
@@ -6766,9 +6766,9 @@ ok("i402 client telemetry queue cooldown overflow cap not 5-loss",
   && R340("src/components/pwa.tsx").includes("queue402.length > 20")
   && !R340("src/components/pwa.tsx").includes("sent402.size < 5"));
 ok("i402 deadline parser invalid calendar date never rolls over",
-  R340("src/lib/data.ts").includes("chk402.toISOString")
+  R340("src/lib/deadline402.ts").includes("chk.toISOString")
   && R340("src/lib/lifecycle.ts").includes("invalid deadline never stays open")
-  && R340("src/lib/routes.ts").includes("dlTxt402"));
+  && R340("src/lib/routes.ts").includes("parseDeadline402"));
 ok("i402 phone audit update banner wraps 320px",
   R340("src/components/pwa.tsx").includes('flexWrap: "wrap"'));
 
@@ -6830,6 +6830,78 @@ ok("i402 telemetry schema lengths unknown fields query rejected",
   R340("src/app/api/client-errors/route.ts").includes("schema lengths")
   && R340("src/app/api/client-errors/route.ts").includes("body.name.length > 60")
   && R340("src/app/api/client-errors/route.ts").includes("body.path.length > 200"));
+ok("i402 local queue Retry-After wait not a failed try banner reset clean schema control",
+  R340("src/components/pwa.tsx").includes("Retry-After wait is not a")
+  && R340("src/components/pwa.tsx").includes("data-clean402")
+  && R340("src/app/api/client-errors/route.ts").includes("u007f"));
+ok("i402 overnight AI rate buckets all-checked record-only-allowed cert kid refetch",
+  R340("src/app/api/iftopia-ai/route.ts").includes("rateLimitedAll")
+  && R340("src/app/api/iftopia-ai/route.ts").includes("record ONLY when allowed")
+  && R340("src/app/api/iftopia-ai/route.ts").includes("cert rotation"));
+ok("i402 overnight account isolation central clear marker draft claim",
+  R340("src/lib/auth.tsx").includes("bhuiyan-last-uid402")
+  && R340("src/lib/auth.tsx").includes("bhuiyan-settings149:")
+  && R340("src/app/dashboard/settings/page.tsx").includes("clearDeviceAccountState(user?.uid)")
+  && R340("src/app/campaigns/[id]/page.tsx").includes("clearing all fields deletes draft"));
+ok("i402 overnight chat anchor force toggle segmented center ring dark seg",
+  R340("src/app/globals.css").includes("overnight-local extra round")
+  && R340("src/components/mascot.tsx").includes("force toggles OFF"));
+ok("i402 overnight sw cache-fail origin telemetry serial deadline anchor",
+  R340("public/sw.js").includes("cache failure must never discard")
+  && R340("src/components/pwa.tsx").includes("__errInFlight402")
+  && R340("src/lib/deadline402.ts").includes("anchored: junk")
+  && R340("src/app/api/client-errors/route.ts").includes("stream cap"));
+ok("i402 overnight proof draft uid-scoped tabbar keyboard-hidden not focusable",
+  R340("src/components/orders332.tsx").includes("proof draft uid-scoped")
+  && !R340("src/components/orders332.tsx").includes('setItem("bhuiyan-proof-draft314"')
+  && R340("src/app/globals.css").includes("keyboard-hidden tabbar not focusable"));
+ok("i402 overnight wallet push uid guard saved promoter hearts uid-scoped",
+  R340("src/components/wallet333.tsx").includes("uidRef402.current !== forUid402")
+  && R340("src/components/ui.tsx").includes("saved promoter hearts uid-scoped")
+  && R340("src/app/[username]/page.tsx").includes("savedKey402")
+  && R340("src/lib/auth.tsx").includes("bhuiyan-saved:${uid}"));
+ok("i402 overnight applications orders stale state cleared on account switch",
+  R340("src/components/applications332.tsx").includes("previous account applications never linger")
+  && R340("src/components/orders332.tsx").includes("previous account orders/proof state never linger"));
+ok("i402 overnight bell stale state cleared + alive guard on account switch",
+  R340("src/components/notif73.tsx").includes("previous account bell/badge never linger")
+  && R340("src/components/notif73.tsx").includes("stale bell fetch never overwrites"));
+ok("i402 overnight browse saved cross-write + apply async account guard",
+  R340("src/app/dashboard/campaigns/page.tsx").includes("toggle from stored truth for THIS account key")
+  && R340("src/app/dashboard/campaigns/page.tsx").includes("previous account saved/applied/platforms never linger")
+  && R340("src/app/campaigns/[id]/page.tsx").includes("account switch mid-submit"));
+ok("i402 overnight order room invoice roi proof ledger account-switch cleared",
+  R340("src/app/dashboard/orders/[id]/page.tsx").includes("previous account order room never linger")
+  && R340("src/app/dashboard/orders/[id]/invoice/page.tsx").includes("previous account invoice never linger")
+  && R340("src/app/dashboard/orders/[id]/roi/page.tsx").includes("previous account ROI report never linger")
+  && R340("src/components/proof.tsx").includes("proof ledger uid-scoped"));
+ok("i402 overnight order-room async + payout completion account guard",
+  R340("src/app/dashboard/orders/[id]/page.tsx").includes("async order actions apply only to the account that started them")
+  && R340("src/components/earnings333.tsx").includes("payout completion never lands in next account")
+  && R340("src/components/earnings333.tsx").includes("payout error never shown to next account"));
+ok("i402 overnight support + notifications async account guard",
+  R340("src/app/dashboard/support/page.tsx").includes("support async applies only to the account that started it")
+  && R340("src/app/dashboard/support/page.tsx").includes("previous draft/replies/status never linger into next account")
+  && R340("src/app/dashboard/notifications/page.tsx").includes("notification actions apply only to the account that started them")
+  && R340("src/app/dashboard/notifications/page.tsx").includes("previous status/filter never linger into next account"));
+ok("i402 overnight bell withdraw proof-submit async account guard",
+  R340("src/components/notif73.tsx").includes("bell actions apply only to the account that started them")
+  && R340("src/components/applications332.tsx").includes("withdraw result/error/marker never land in next account")
+  && R340("src/components/orders332.tsx").includes("proof result/receipt/toast never land in next account"));
+ok("i402 overnight creators save-alert + report receipt/lookup account guard",
+  R340("src/app/creators/page.tsx").includes("save-alert result applies only to the account that started it")
+  && R340("src/app/report/page.tsx").includes("report receipt applies only to the account that started it")
+  && R340("src/app/report/page.tsx").includes("slower earlier lookup never overwrites a newer one"));
+ok("i402 overnight proof roi field aria-labels + admin dismiss label",
+  R340("src/components/proof.tsx").includes('aria-label={t("proofLiveLink")}')
+  && R340("src/components/proof.tsx").includes('aria-label="Views counted"')
+  && R340("src/app/dashboard/orders/[id]/roi/page.tsx").includes('aria-label="Spend ($)"')
+  && R340("src/app/dashboard/admin/page.tsx").includes("Dismiss linked-item warning"));
+ok("i402 overnight mobile url email username keyboard attrs",
+  R340("src/app/campaigns/[id]/page.tsx").includes('id="plink" className="input" type="url" inputMode="url" autoCapitalize="none"')
+  && R340("src/app/signup/page.tsx").includes('id="username" className="input" autoCapitalize="none"')
+  && R340("src/app/report/page.tsx").includes('autoCapitalize="characters"')
+  && R340("src/app/login/page.tsx").includes('type="email" inputMode="email" autoCapitalize="none"'));
 ok("i402r22 seed scan continuation + registry lookup covers all rows",
   R340("src/lib/store.ts").includes("bounded-scan continuation: the old single limit(501)")
   && R340("src/lib/store.ts").includes("rows.map((r) => proofRegistryId378(r.fingerprint)), rows.length)")
