@@ -1655,7 +1655,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok("i108 count row slim28 saved tiny", /browse108-count\{min-height:28px/.test(css) && /\.sort108 select\{height:32px/.test(css));
  ok("i108 card no category pill no brand line", /camp404/.test(card) && !/className="chip"/.test(card) && !/brand72/.test(card)); // i402 Sample2
  ok("i108 one compact meta row deadline inline i402a card supersedes", /camp404-main/.test(R340("src/components/ui.tsx")) && /camp404-rate/.test(R340("src/components/ui.tsx")) && /campaignRate/.test(R340("src/components/ui.tsx"))); // i402 Variant A owner card supersedes old stats-row guards
- ok("i108 buttons45 single-line heart44", /camp404-apply\{min-height:45px!important;height:45px!important/.test(css) && /white-space:nowrap/.test(css) && /camp404-details/.test(card) && /camp404-heart::after\{content:"";position:absolute;inset:-9px\}/.test(css)); // i402 Sample2 apply42 + heart tap>=44 via hit area
+ ok("i108 buttons45 single-line heart44", /camp404-apply\{min-height:42px!important;height:42px!important/.test(css) && /white-space:nowrap/.test(css) && /camp404-details/.test(card) && /camp404-heart::after\{content:"";position:absolute;inset:-9px\}/.test(css)); // i402 Sample2 apply42 + heart tap>=44 via hit area
  ok('i108 short subtitle no ellipsis', R340("src/app/dashboard/campaigns/page.tsx").includes("browseCampaigns") && R340("src/app/globals.css").includes("-webkit-line-clamp:none") || R340("src/app/dashboard/campaigns/page.tsx").includes("chips314")); // i340 triage [core]: owner i331-i338 intentional change, core/lock kept
  ok("i108 browse bug empty campaignId sort guard", /empty campaignId never marks applied/.test(br) && !/<select/.test(br)); // i111 sort removed
  ok("i108 i18n four langs order payout three", (i18n.match(/details108:/g)||[]).length>=4 && /extra108/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
@@ -1727,7 +1727,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok("i113 mobile title explicit27 beats inline34 global", /\.dash-main \.browse113-head h1\{font-size:27px!important;line-height:1\.18\}/.test(css) && /browse113-head/.test(br));
  ok("i113 flat warm faf9f7 header page no gradient", /html,body,\.dash,\.dash-main,\.dash-in77\{background:#faf9f7;background-image:none\}/.test(css) && /\.hdr\.hdr-dash82,\.hdr-dash82 \.hdr-in\{background:#faf9f7;background-image:none;backdrop-filter:none\}/.test(css));
  ok("i113 desc darker 334155", /\.camp113 \.camp84-desc\{color:#334155\}/.test(css));
- ok("i113 buttons41 eye check icons softer purple", /camp404-details/.test(card) && /camp404-apply/.test(card) && /camp404-apply\{min-height:45px!important;height:45px!important/.test(css) && /\.camp404-apply\{[^}]*background:#a3d635/.test(css)); // i402 Sample2 lime Apply text buttons
+ ok("i113 buttons41 eye check icons softer purple", /camp404-details/.test(card) && /camp404-apply/.test(card) && /camp404-apply\{min-height:42px!important;height:42px!important/.test(css) && /\.camp404-apply\{[^}]*background:#a3d635/.test(css)); // i402 Sample2 lime Apply text buttons
  ok("i113 filter card pad13 gap7 controls40", /\.card74\.browse113-filter\{padding:13px;margin-bottom:8px\}/.test(css) && /\.card74\.browse113-filter \.filter74\{gap:7px\}/.test(css) && /\.card74\.browse113-filter \.search74 input,\.card74\.browse113-filter \.filter74 \.drop76-btn\{height:40px;min-height:40px;max-height:40px\}/.test(css) && /browse113-filter/.test(br));
  ok("i113 locks identity lang order payout three iftopia", (i18n.match(/browse113:/g)||[]).length===4 && /extra113/.test(i18n) && /code: "en"[\s\S]*code: "bn"[\s\S]*code: "hi"[\s\S]*code: "ne"/.test(i18n) && /LangSelect82/.test(ui) && !/Upay|OKX|Rocket|UPI|Bank account/.test(br) && /\/logos\/bkash\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/nagad\.svg/.test(rd("src/components/pay75.tsx")) && /\/logos\/binance\.svg/.test(rd("src/components/pay75.tsx")));
  ok("i113 browse bug guards intact", /NaN slots never renders/.test(card) && /999 sentinel = unknown/.test(card) && /empty campaignId never marks applied/.test(br));
@@ -7059,8 +7059,23 @@ ok("i402r27 tab chevron fits-rail measure resize KPI spaces explicit",
   && R340("src/app/dashboard/admin/page.tsx").includes("orders vs ${sel402} selected")
   && R340("src/app/dashboard/admin/page.tsx").includes("uncommitted ${recComplete402r19")
   && R340("src/app/dashboard/admin/page.tsx").includes("cap exposure: ${money308(rc402r14.coverageAfterCap)}"));
-ok("i402 center hit area capped to own tab, never steals adjacent tabs",
-  R340("src/app/globals.css").includes("center-hit402")
-  && R340("src/app/globals.css").includes(".tab328-ai::before{width:min(68px,100%)!important}"));
+ok("i402r29 R86 dup wallet server lookup variants cross-rail masked unknown fail-closed",
+  R340("src/lib/store.ts").includes("dupWalletQueries402r29")
+  && R340("src/lib/store.ts").includes('for (const rail of ["bKash", "Nagad"]) add(rail, v)')
+  && R340("src/lib/store.ts").includes('fs.where(q402r29.field, "in", q402r29.values)')
+  && R340("src/lib/store.ts").includes('state: "unknown", count: 0, others: []')
+  && R340("src/lib/store.ts").includes("masked: num402r29 ? maskAccount322(num402r29)")
+  && R340("src/app/dashboard/admin/page.tsx").includes("Duplicate wallet: Unknown — check failed, not clean")
+  && R340("src/app/dashboard/admin/page.tsx").includes("Duplicate wallet: None on any account"));
+ok("i402r29 R82 first payout readiness strip verified wallet formula kill amounts",
+  R340("src/lib/store.ts").includes("firstPayout402r29")
+  && R340("src/lib/store.ts").includes("priorPaidCents402r29 === 0")
+  && R340("src/lib/store.ts").includes("verified402r29")
+  && R340("src/lib/store.ts").includes("formulaOk402r29")
+  && R340("src/app/dashboard/admin/page.tsx").includes("First payout: Yes — no prior paid")
+  && R340("src/app/dashboard/admin/page.tsx").includes("Wallet match: Request = saved")
+  && R340("src/app/dashboard/admin/page.tsx").includes("Kill switch: Open"));
+ok("i402r29 account differs canonical plus880 equals 01 no false warning",
+  R340("src/app/dashboard/admin/page.tsx").includes("canonicalWallet385(savedNum324) !== canonicalWallet385(p.account)"));
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

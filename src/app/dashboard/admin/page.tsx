@@ -61,7 +61,7 @@ import {
   fetchAdminPayoutsByIds392, runMissingIds392, linkHost392,
   dryRunLegacyBackfill385, applyLegacyBackfill385, promoterMoney385,
   type BackfillReport385, // i385 R13
-  duplicateFlags341, applicationChannelDup402r24, promoter360Partial402r13, searchAdminById402, queueIntegrity402, capRecon402, dupScope402, type AdminIdHit402, fetchAdminMoney345, type AdminMoney345, exportAdminBackup343, reconcile343, reconCheck402r14, auditCsv368, SUPPORT_MACROS342, contactToTicket342, fetchPromoter360_341, setPromoterAdmin341, warnPromoter379, newOwnershipCode341, syncPayoutLedger353, setRecount341, type Promoter360_341, // i341 (1.5+1.6)
+  duplicateFlags341, canonicalWallet385, applicationChannelDup402r24, promoter360Partial402r13, searchAdminById402, queueIntegrity402, capRecon402, dupScope402, type AdminIdHit402, fetchAdminMoney345, type AdminMoney345, exportAdminBackup343, reconcile343, reconCheck402r14, auditCsv368, SUPPORT_MACROS342, contactToTicket342, fetchPromoter360_341, setPromoterAdmin341, warnPromoter379, newOwnershipCode341, syncPayoutLedger353, setRecount341, type Promoter360_341, // i341 (1.5+1.6)
   type TriageRow339, type TriageKind339, type BulkAction339,
   type LiabilityBoard334,
   isWebviewUa329, adminUrlState329, mergeAdminPage329,
@@ -4193,8 +4193,8 @@ export default function P() {
             const changedBeforeWithdraw324 = !!(u?.walletChangedAt324 && p.createdAt
               && u.walletChangedAt324 > p.createdAt);
             const savedNum324 = u?.walletNums324?.[p.method] || "";
-            const accountDiffers324 = !!savedNum324
-              && savedNum324.replace(/\s+/g, "") !== p.account.replace(/\s+/g, "");
+            const accountDiffers324 = !!savedNum324 // i402r29 canonical: +880… = 01… same wallet, no false differs
+              && canonicalWallet385(savedNum324) !== canonicalWallet385(p.account);
             // i338 (1.4) run checklist: copy + name + amount ticks gate
             // opening the receipt sheet in run mode (sheet itself, with
             // TrxID/name-match/last-3, can never be skipped).
@@ -5390,6 +5390,34 @@ Profile will be hidden. Login deletion stays in Firebase Console.`)) return;
                       {" "}· Saved wallet {d378.walletKnown378
                         ? `${d378.savedAccountMasked378}${d378.savedHolder378 ? ` (${d378.savedHolder378})` : ""}`
                         : "— unknown"}</div>
+                    {/* i402r29 R82 first-payout readiness + R86 duplicate
+                        lookup: labels/values/status only, one place */}
+                    <div>{d378.firstPayout402r29 === null
+                        ? "❔ First payout: Unknown / প্রথম পেআউট: অজানা"
+                        : d378.firstPayout402r29
+                        ? "🆕 First payout: Yes — no prior paid / প্রথম পেআউট: হ্যাঁ"
+                        : `✔ First payout: No — prior paid ${money308(d378.priorPaidCents402r29 || 0)} / আগে পেয়েছেন`}
+                      {" "}· {d378.verified402r29 === null
+                        ? "❔ Verified: Unknown / অজানা"
+                        : d378.verified402r29 ? "✔ Verified / যাচাইকৃত"
+                        : `⚠️ Verified: No${d378.verificationStatus402r29 ? ` (${d378.verificationStatus402r29})` : ""} / যাচাই হয়নি`}
+                      {" "}· {d378.killOpen402r29
+                        ? "✔ Kill switch: Open / চালু" : "⛔ Kill switch: Paused / বন্ধ"}</div>
+                    <div>{!d378.walletKnown378
+                        ? "❔ Wallet match: Unknown (no saved wallet) / অজানা"
+                        : d378.walletChanged378
+                        ? "⚠️ Wallet match: Request ≠ saved / মিলছে না"
+                        : "✔ Wallet match: Request = saved / মিলেছে"}
+                      {" "}· {d378.formulaOk402r29 === null
+                        ? "❔ Amount formula: Unknown / অজানা"
+                        : d378.formulaOk402r29
+                        ? `✔ Amount formula: Earned ${money308(d378.earnedGrossCents)} − Held ${money308(d378.heldCents)} = Available ${money308(d378.availableCents)}`
+                        : "⛔ Amount formula: Mismatch / হিসাব মিলছে না"}</div>
+                    <div>{d378.dup402r29.state === "unknown"
+                        ? "❔ Duplicate wallet: Unknown — check failed, not clean / যাচাই হয়নি"
+                        : d378.dup402r29.state === "none"
+                        ? "✔ Duplicate wallet: None on any account / অন্য অ্যাকাউন্টে নেই"
+                        : `⚠️ Duplicate wallet: ${d378.dup402r29.count} other account(s) — ${d378.dup402r29.others.map((o402r29) => `${o402r29.name}${o402r29.username ? ` @${o402r29.username}` : ""} (${o402r29.method} ${o402r29.masked})`).join(", ")} / একই ওয়ালেট অন্য অ্যাকাউন্টে`}</div>
                     {d378.walletChanged378 && <div>⚠️ Wallet changed since request — typed acknowledgement required at Save / Request-এর পর ওয়ালেট বদলেছে</div>}
                     {d378.warnings378.filter((w) => w !== "wallet-changed378").map((w) =>
                       <div key={w}>⚠️ {w}</div>)}

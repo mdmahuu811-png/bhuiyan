@@ -8964,7 +8964,42 @@ export type PayoutExactPreflight377 = { blockers: string[];
   warnings378: string[]; anchorGrossCents378: number | null;
   anchorHeldCents378: number | null; savedAccountMasked378: string;
   savedHolder378: string; walletKnown378: boolean;
-  walletChanged378: boolean };
+  walletChanged378: boolean;
+  // i402r29 R82 first-payout readiness + R86 server-side duplicate
+  // wallet lookup (warn-only; unknown never shown as clean).
+  firstPayout402r29: boolean | null; priorPaidCents402r29: number | null;
+  verified402r29: boolean | null; verificationStatus402r29: string;
+  killOpen402r29: boolean; formulaOk402r29: boolean | null;
+  dup402r29: { state: "none" | "found" | "unknown"; count: number;
+    others: { uid: string; name: string; username: string;
+      method: string; masked: string }[] } };
+// i402r29 R86: targeted duplicate-wallet queries. Stored wallet
+// nums are normalised on save (01… / lowercase email / digits), but
+// legacy/direct writes may hold +880…/880… forms, so query every
+// form. A BD mobile is checked on BOTH bKash and Nagad (cross-rail
+// same person). Pure + exported so selftest locks the variants.
+export function dupWalletQueries402r29(method: string,
+    accounts: string[]): { field: string; values: string[] }[] {
+  const byField = new Map<string, Set<string>>();
+  const add = (rail: string, v: string) => {
+    if (!v) return;
+    const f = `payoutWallet177.nums.${rail}`;
+    if (!byField.has(f)) byField.set(f, new Set());
+    byField.get(f)!.add(v);
+  };
+  for (const raw of accounts) {
+    const c = canonicalWallet385(raw);
+    if (!c) continue;
+    if (/^01[3-9]\d{8}$/.test(c)) {
+      const intl = "880" + c.slice(1);
+      for (const v of [c, "+" + intl, intl, "00" + intl])
+        for (const rail of ["bKash", "Nagad"]) add(rail, v);
+    } else if (c.includes("@")) add("Binance", c);
+    else { add(method || "Binance", c); add("Binance", c); }
+  }
+  return [...byField.entries()].map(([field, values]) =>
+    ({ field, values: [...values].slice(0, 30) }));
+}
 export async function fetchPayoutExactPreflight377(id: string,
   payCents: number, trxId: string): Promise<PayoutExactPreflight377> {
   const { db } = await import("@/lib/firebase");
@@ -8978,7 +9013,8 @@ export async function fetchPayoutExactPreflight377(id: string,
   const remainingCents = Math.max(0, grossCents - paidCents);
   const method = String(d.method || "");
   const trxKey377 = method + "-" + hash311(normalizeTrx371(method, trxId).toLowerCase());
-  const [oSnap, pSnap, uSnap, holdSnap, killSnap, trxSnap, ledgerSnap378] =
+  const [oSnap, pSnap, uSnap, holdSnap, killSnap, trxSnap, ledgerSnap378,
+    creatorSnap402r29] =
     await Promise.all([
     owner ? timeout(fs.getDocs(fs.query(fs.collection(db, "orders"),
       fs.where("creatorUid", "==", owner), fs.limit(1000)))) : null,
@@ -8989,6 +9025,7 @@ export async function fetchPayoutExactPreflight377(id: string,
     timeout(fs.getDoc(fs.doc(db, "siteConfig", "killSwitch324"))),
     trxId.trim() ? timeout(fs.getDoc(fs.doc(db, "payoutTrxIds353", trxKey377))) : null,
     owner ? timeout(fs.getDoc(fs.doc(db, "payoutLedger353", owner))) : null,
+    owner ? timeout(fs.getDoc(fs.doc(db, "creators", owner))) : null,
   ]);
   const orders = oSnap ? oSnap.docs.map((x) => x.data()) : [];
   const payouts = pSnap ? pSnap.docs.map((x) => x.data()) : [];
@@ -9066,6 +9103,65 @@ export async function fetchPayoutExactPreflight377(id: string,
       !== normDest150(method, String(d.account || ""));
   if (!walletKnown378) warnings378.push("wallet-unknown378");
   else if (walletChanged378) warnings378.push("wallet-changed378");
+  // i402r29 R82 readiness facts (fresh, same reads as blockers):
+  // first payout = no prior paid cents on ANY of the owner's payout
+  // requests; truncated payout list = unknown, never "first".
+  const payoutsTrunc402r29 = !!(pSnap && pSnap.size >= 1000);
+  const priorPaidCents402r29 = payoutsTrunc402r29 ? null
+    : payouts.reduce((sum, x) => sum + payoutPaidCents322(x as never), 0);
+  const firstPayout402r29 = priorPaidCents402r29 === null ? null
+    : priorPaidCents402r29 === 0;
+  const creator402r29 = creatorSnap402r29?.exists()
+    ? creatorSnap402r29.data() : null;
+  const verified402r29 = creator402r29
+    ? creator402r29.verified === true : null;
+  const verificationStatus402r29 = creator402r29
+    ? String(creator402r29.verificationStatus || "") : "";
+  const killOpen402r29 = !killPaused402(
+    killSnap.exists() ? killSnap.data() : null, "payouts");
+  // Amount-formula status: integrity recompute + allocation cover
+  // the remaining amount; truncated orders/payouts = unknown.
+  const formulaOk402r29 = (oSnap && oSnap.size >= 1000)
+      || payoutsTrunc402r29 ? null
+    : !integrity.mismatch
+      && allocationRemainingCents >= remainingCents;
+  // i402r29 R86 server-side duplicate lookup over ALL users (the
+  // promoters tab only scans the loaded 50). Warn-only, masked,
+  // other promoter named; any query failure = unknown (amber),
+  // never a green "no duplicate".
+  let dup402r29: PayoutExactPreflight377["dup402r29"] =
+    { state: "unknown", count: 0, others: [] };
+  try {
+    const queries402r29 = dupWalletQueries402r29(method,
+      [String(d.account || ""), savedNum378]);
+    if (!queries402r29.length) throw new Error("dup-no-account402r29");
+    const found402r29 = new Map<string, { method: string; masked: string }>();
+    await Promise.all(queries402r29.map(async (q402r29) => {
+      const snap402r29 = await timeout(fs.getDocs(fs.query(
+        fs.collection(db, "users"),
+        fs.where(q402r29.field, "in", q402r29.values), fs.limit(21))));
+      for (const doc402r29 of snap402r29.docs) {
+        if (doc402r29.id === owner || found402r29.has(doc402r29.id))
+          continue;
+        const rail402r29 = q402r29.field.split(".").pop() || method;
+        const num402r29 = sanitizeWallet177(
+          doc402r29.data().payoutWallet177).nums[rail402r29] || "";
+        found402r29.set(doc402r29.id, { method: rail402r29,
+          masked: num402r29 ? maskAccount322(num402r29) : "•••" });
+      }
+    }));
+    const otherIds402r29 = [...found402r29.keys()].slice(0, 10);
+    const names402r29 = otherIds402r29.length
+      ? await fetchDocsByIds329("creators", otherIds402r29, 10)
+      : new Map<string, Record<string, unknown>>();
+    dup402r29 = { state: found402r29.size ? "found" : "none",
+      count: found402r29.size,
+      others: otherIds402r29.map((uid) => ({ uid,
+        name: String(names402r29.get(uid)?.name || "Promoter"),
+        username: String(names402r29.get(uid)?.username || ""),
+        method: found402r29.get(uid)!.method,
+        masked: found402r29.get(uid)!.masked })) };
+  } catch { /* stays unknown — fail-closed labelling */ }
   return { blockers, status: String(d.status || ""), grossCents, paidCents,
     remainingCents, method, account: String(d.account || ""), ownerUid: owner,
     earnedGrossCents: integrity.recomputedGrossCents, heldCents: integrity.heldCents,
@@ -9075,7 +9171,10 @@ export async function fetchPayoutExactPreflight377(id: string,
     warnings378, anchorGrossCents378, anchorHeldCents378,
     savedAccountMasked378: savedNum378 ? maskAccount322(savedNum378) : "",
     savedHolder378: savedWallet378.holders[method] || "",
-    walletKnown378, walletChanged378 };
+    walletKnown378, walletChanged378,
+    firstPayout402r29, priorPaidCents402r29, verified402r29,
+    verificationStatus402r29, killOpen402r29, formulaOk402r29,
+    dup402r29 };
 }
 export async function setPublicVisible308(uid: string, visible: boolean) {
   const { db } = await import("@/lib/firebase");
