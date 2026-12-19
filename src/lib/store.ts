@@ -244,6 +244,14 @@ export const createCampaignDoc = (_uid: string, _f: Record<string, unknown>): Pr
 // tabs/devices cannot create two live applications for one campaign.
 export async function submitApplicationDoc(uid: string, f: Record<string, unknown>): Promise<string> {
   const campaignId = String(f.campaignId || "");
+  // i402 select-only: audience/avg ranges + pitch chips are enums, never free text.
+  const AUD402 = ["Under 10K","10K–50K","50K–100K","100K–500K","500K–1M","1M+"];
+  const AVG402 = ["Under 5K","5K–20K","20K–50K","50K–100K","100K–500K","500K–1M","1M+"];
+  const CHIP402 = ["logoEvery","pinned","mention","daily","weekly3"];
+  if (!AUD402.includes(String(f.audience402 || "")) || !AVG402.includes(String(f.avgViews402 || ""))
+    || !Array.isArray(f.pitchChips402) || !f.pitchChips402.length
+    || (f.pitchChips402 as unknown[]).some((k) => !CHIP402.includes(String(k))))
+    throw new Error("select-only-apply402");
   if (!campaignId || campaignId.startsWith("demo-") || campaignId.startsWith("sample-")) throw new Error("sample-or-missing-campaign"); // i314 sample-* never applicable
   const { db } = await import("@/lib/firebase");
   const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
@@ -576,10 +584,10 @@ export function dedupeApps236(items: AppDoc[]): AppDoc[] {
     if (!old || score(a) > score(old)) by.set(k, a); }
   return [...by.values()];
 }
-export type AppDoc = { id: string; campaignId: string; campaignTitle: string; creatorUid: string; creatorName: string; status: string; quote: number; expectedViews: string; reason?: string; pitch?: string; orderId?: string; platformLink?: string; deliveryDate?: string; shortlisted308?: boolean; briefVersion?: string; createdAt?: string; statusMissing402?: boolean }; // i402 admin recovery flag
+export type AppDoc = { id: string; campaignId: string; campaignTitle: string; creatorUid: string; creatorName: string; status: string; quote: number; expectedViews: string; reason?: string; pitch?: string; audience402?: string; avgViews402?: string; pitchChips402?: string[]; orderId?: string; platformLink?: string; deliveryDate?: string; shortlisted308?: boolean; briefVersion?: string; createdAt?: string; statusMissing402?: boolean }; // i402 admin recovery flag
 function mapApp(id: string, d: Record<string, unknown>): AppDoc {
   const s = (k: string, fb = "") => (typeof d[k] === "string" ? (d[k] as string) : fb);
-  return { id, campaignId: s("campaignId"), campaignTitle: s("campaignTitle", "Campaign"), creatorUid: s("creatorUid"), creatorName: s("creatorName", "Creator"), status: appStatus387(s("status")) || s("status").trim().toLowerCase() || "applied", /* i387 canonical waiting/selected/rejected/withdrawn; unknown stays visible as-is */ quote: typeof d.quote === "number" ? d.quote : typeof d.price === "number" ? d.price : 0, expectedViews: String(d.expectedViews ?? ""), reason: s("reason") || s("rejectionReason"), pitch: s("pitch"), orderId: s("orderId"), platformLink: s("platformLink"), deliveryDate: s("deliveryDate"), shortlisted308: d.shortlisted308 === true, briefVersion: s("briefVersion") || undefined, createdAt: isoOf311(d.createdAt) || undefined, statusMissing402: !s("status").trim() }; // i402 missing status LOOKS waiting above but store refuses it — admin needs the truth to offer recovery
+  return { id, campaignId: s("campaignId"), campaignTitle: s("campaignTitle", "Campaign"), creatorUid: s("creatorUid"), creatorName: s("creatorName", "Creator"), status: appStatus387(s("status")) || s("status").trim().toLowerCase() || "applied", /* i387 canonical waiting/selected/rejected/withdrawn; unknown stays visible as-is */ quote: typeof d.quote === "number" ? d.quote : typeof d.price === "number" ? d.price : 0, expectedViews: String(d.expectedViews ?? ""), reason: s("reason") || s("rejectionReason"), pitch: s("pitch"), audience402: s("audience402") || (s("pitch").match(/^Audience (.+?) · Average views /)?.[1] ?? ""), avgViews402: s("avgViews402") || (s("pitch").match(/Average views (.+?) · /)?.[1] ?? ""), pitchChips402: Array.isArray(d.pitchChips402) ? d.pitchChips402.map(String) : s("pitch").split(" · ").slice(2), orderId: s("orderId"), platformLink: s("platformLink"), deliveryDate: s("deliveryDate"), shortlisted308: d.shortlisted308 === true, briefVersion: s("briefVersion") || undefined, createdAt: isoOf311(d.createdAt) || undefined, statusMissing402: !s("status").trim() }; // i402 missing status LOOKS waiting above but store refuses it — admin needs the truth to offer recovery
 }
 async function queryApps(field: string, uid: string): Promise<AppDoc[]> {
   try {

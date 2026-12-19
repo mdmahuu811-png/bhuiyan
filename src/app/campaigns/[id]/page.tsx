@@ -20,6 +20,23 @@ import { Modal76, Skeleton76 } from "@/components/inner76";
 // i273 campaign detail main strings localised en/bn/hi/ne (was English-only
 // requirements/brief/eligibility/apply form); sample stays visibly disabled.
 const CATKEY273: Record<string, string> = { "Comedy & Entertainment": "catComedy63", "Beauty & Fashion": "catBeauty63", "Food & Cooking": "catFood63", "Tech & Gadgets": "catTech63", "Sports & Fitness": "catSports63", "Education": "catEdu63", "Village & Lifestyle": "catVillage63", "Business & Finance": "catBiz63", "Music & Dance": "catMusic63" };
+
+// i402 select-only apply (owner 2026-12-19): tap ranges + pitch chips, no free writing.
+const AUD402 = ["Under 10K","10K–50K","50K–100K","100K–500K","500K–1M","1M+"];
+const AVG402: [string, number][] = [["Under 5K",3000],["5K–20K",12500],["20K–50K",35000],["50K–100K",75000],["100K–500K",300000],["500K–1M",750000],["1M+",1000000]];
+const CHIP402: Record<string, Record<Lang,string>> = {
+  logoEvery:{en:"Logo in every video",bn:"প্রতিটা ভিডিওতে logo",hi:"हर video में logo",ne:"हरेक video मा logo"},
+  pinned:{en:"Logo + pinned comment",bn:"Logo + pinned comment",hi:"Logo + pinned comment",ne:"Logo + pinned comment"},
+  mention:{en:"Name mention in video",bn:"ভিডিওতে নাম বলে mention",hi:"Video में नाम लेकर mention",ne:"Video मा नाम लिएर mention"},
+  daily:{en:"I upload daily",bn:"প্রতিদিন upload করি",hi:"रोज़ upload करता हूँ",ne:"दैनिक upload गर्छु"},
+  weekly3:{en:"3+ videos a week",bn:"সপ্তাহে 3+ ভিডিও",hi:"हफ़्ते में 3+ video",ne:"हप्तामा 3+ video"},
+};
+const SEL402: Record<Lang,{aud:string;avg:string;pitch:string;need:string}> = {
+  en:{aud:"My audience",avg:"Average views per video",pitch:"Your pitch — tap to choose",need:"Tap to choose your audience, average views and at least one pitch option, add your profile link and delivery date."},
+  bn:{aud:"আমার audience",avg:"প্রতি ভিডিওতে গড় views",pitch:"আপনার pitch — tap করে বাছুন",need:"Audience, গড় views আর অন্তত একটা pitch option tap করে বাছুন, profile link ও delivery date দিন।"},
+  hi:{aud:"मेरा audience",avg:"प्रति video औसत views",pitch:"आपकी pitch — tap करके चुनें",need:"Audience, औसत views और कम से कम एक pitch option tap करके चुनें, profile link और delivery date दें।"},
+  ne:{aud:"मेरो audience",avg:"प्रति video औसत views",pitch:"तपाईंको pitch — tap गरेर छान्नुहोस्",need:"Audience, औसत views र कम्तीमा एउटा pitch option tap गरेर छान्नुहोस्, profile link र delivery date दिनुहोस्।"},
+};
 const L273: Record<Lang, Record<string, string>> = {
   en: { notFound: "Campaign not found", all: "All campaigns", closed: "This campaign is closed — applications are no longer accepted.", browseOpen: "Browse open campaigns →", orSave: "or save a search to be alerted about similar ones.",
     needed: "promoters needed", reqPublic: "Public account in this category", reqProof: "Logo visible in frame — proof is the live post link; a screenshot only supports it, never replaces it", reqPay: "Payment in US dollars ($) per 1M counted views",
@@ -98,25 +115,25 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
   const { id } = use(params);
   const router = useRouter(); const pathname355 = usePathname(); const applyOnly355 = !!pathname355?.endsWith("/apply"); const { user, demo, loading: authLoading400 } = useAuth(); const { t, lang } = useLang(); const l = L273[lang];
   const [c, setC] = useState<Campaign | null>(null); const [live, setLive] = useState(false); const [loading, setLoading] = useState(true); const [loadErr398, setLoadErr398] = useState(false); const [retry398, setRetry398] = useState(0);
-  const [f, setF] = useState({ pitch: "", price: "", platform: "Facebook", platformLink: "", expectedViews: "", deliveryDate: "" });
+  const [f, setF] = useState({ audience: "", avgViews: "", chips: [] as string[], price: "", platform: "Facebook", platformLink: "", deliveryDate: "" });
   const [done, setDone] = useState(""); const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
   const [claim400, setClaim400] = useState<Record<string, string> | null>(null); // i400 guest draft claim consent
   const [owner401, setOwner401] = useState<string | null>(user?.uid ?? null);
   const uidRef402 = useRef<string | null>(user?.uid ?? null); uidRef402.current = user?.uid ?? null; // overnight-local async apply result applies only to the account that submitted
-  if (owner401 !== (user?.uid ?? null)) { setOwner401(user?.uid ?? null); setF({ pitch: "", price: "", platform: "Facebook", platformLink: "", expectedViews: "", deliveryDate: "" }); setDone(""); setErr(""); setClaim400(null); setBusy(false); } // overnight-local busy never carries across accounts // i401 uid switch blanks in render, before restore/autosave effects can cross-write drafts
+  if (owner401 !== (user?.uid ?? null)) { setOwner401(user?.uid ?? null); setF({ audience: "", avgViews: "", chips: [] as string[], price: "", platform: "Facebook", platformLink: "", deliveryDate: "" }); setDone(""); setErr(""); setClaim400(null); setBusy(false); } // overnight-local busy never carries across accounts // i401 uid switch blanks in render, before restore/autosave effects can cross-write drafts
   const draftKey400 = user ? `bhuiyan-apply-draft314:user:${user.uid}:${id}` : `bhuiyan-apply-draft314:guest:${id}`; // i400 account-scoped drafts
   useEffect(() => { if (authLoading400) return; // overnight-local each draft parsed in own try: one corrupt key never kills the other
     const parse402 = (k: string) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { try { localStorage.removeItem(k); } catch {} return null; } };
     const own = parse402(draftKey400);
     const guest = parse402(`bhuiyan-apply-draft314:guest:${id}`) || parse402("bhuiyan-apply-draft314:" + id);
     try {
-    const applyDraft400 = (d: any) => { if (d && typeof d === "object") setF((v) => ({ ...v, pitch: String(d.pitch || ""), platform: ["Facebook","TikTok","YouTube"].includes(String(d.platform)) ? String(d.platform) : v.platform, platformLink: String(d.platformLink || ""), expectedViews: String(d.expectedViews || ""), deliveryDate: String(d.deliveryDate || "") })); };
-    const guestHas401 = guest && typeof guest === "object" && [guest.pitch, guest.platform !== "Facebook" ? guest.platform : "", guest.platformLink, guest.expectedViews, guest.deliveryDate].some((v) => String(v || "").trim()); // i401m claim detection all 4+ fields
+    const applyDraft400 = (d: any) => { if (d && typeof d === "object") setF((v) => ({ ...v, audience: AUD402.includes(String(d.audience)) ? String(d.audience) : "", avgViews: AVG402.some(([x]) => x === String(d.avgViews)) ? String(d.avgViews) : "", chips: Array.isArray(d.chips) ? d.chips.filter((x: any) => String(x) in CHIP402) : [], platform: ["Facebook","TikTok","YouTube"].includes(String(d.platform)) ? String(d.platform) : v.platform, platformLink: String(d.platformLink || ""), deliveryDate: String(d.deliveryDate || "") })); }; // i402 legacy free-text draft pitch/views dropped, never guessed into chips
+    const guestHas401 = guest && typeof guest === "object" && [guest.audience, guest.avgViews, Array.isArray(guest.chips) && guest.chips.length ? "chips" : "", guest.platform !== "Facebook" ? guest.platform : "", guest.platformLink, guest.deliveryDate].some((v) => String(v || "").trim()); // i401m claim detection all 4+ fields
     if (own && typeof own === "object") { applyDraft400(own); if (user && guestHas401) setClaim400(guest); } // i401 guest draft never silently deleted when account draft exists; consent chooses
     else if (user && guestHas401) setClaim400(guest);
     else if (!user && guest) applyDraft400(guest);
   } catch {} }, [id, user?.uid, authLoading400]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (authLoading400) return; try { if (f.pitch || f.platformLink || f.expectedViews || f.deliveryDate || f.platform !== "Facebook") localStorage.setItem(draftKey400, JSON.stringify(f)); else localStorage.removeItem(draftKey400); } catch {} }, [f, draftKey400, authLoading400]); // overnight-local clearing all fields deletes draft, never resurrects
+  useEffect(() => { if (authLoading400) return; try { if (f.audience || f.avgViews || f.chips.length || f.platformLink || f.deliveryDate || f.platform !== "Facebook") localStorage.setItem(draftKey400, JSON.stringify(f)); else localStorage.removeItem(draftKey400); } catch {} }, [f, draftKey400, authLoading400]); // overnight-local clearing all fields deletes draft, never resurrects
   useEffect(() => { if (done && user) try { localStorage.removeItem(draftKey400); } catch {} }, [done, draftKey400, user]); // overnight-local only real signed-in submit clears own draft; demo preview + unclaimed guest draft survive
   const [confirmOpen, setConfirmOpen] = useState(false); const [applied, setApplied] = useState(false); const [appliedErr401, setAppliedErr401] = useState(false);
   useEffect(() => { setApplied(false); setConfirmOpen(false); setAppliedErr401(false); }, [user?.uid, id]); // i401 applied/confirm never carry across accounts
@@ -135,14 +152,14 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
   async function apply(e: React.FormEvent) {
     e.preventDefault(); if (busy) return; setErr(""); // i397 double-tap guard
     // i311 full validation inside submit (Enter key bypasses button checks)
-    const views311 = Number(f.expectedViews);
+    const views311 = AVG402.find(([x]) => x === f.avgViews)?.[1] ?? 0; // i402 range midpoint estimate only
+    const pitch402 = `Audience ${f.audience} · Average views ${f.avgViews} · ${f.chips.map((k) => CHIP402[k]?.en || k).join(" · ")}`; // i402 structured summary in existing pitch field: works under deployed rules, admin/My Work readable
     const today311 = todayDhaka314(); // i399 Dhaka calendar date
-    if (f.pitch.trim().length < 10 || f.pitch.trim().length > 2000
+    if (!AUD402.includes(f.audience) || !views311 || !f.chips.length || f.chips.some((k) => !(k in CHIP402))
       || !/^https:\/\/\S+\.\S+$/.test(f.platformLink.trim())
-      || !Number.isInteger(views311) || views311 <= 0 || views311 > 1000000000
       || !/^\d{4}-\d{2}-\d{2}$/.test(f.deliveryDate) || f.deliveryDate < today311
       || (dlIso402 && f.deliveryDate > dlIso402)) {
-      setErr(t("applyNeed84")); setConfirmOpen(false); return;
+      setErr(SEL402[lang].need); setConfirmOpen(false); return;
     }
     if (id.startsWith("demo-")) { setErr(l.errSample); return; } // i217 demo never accepts applications
     if (!user) try { const doneIds = JSON.parse(localStorage.getItem("bhuiyan-applied") || "[]") as string[]; // i262 device pre-check only signed-out; signed-in server decides duplicate/reapply
@@ -160,9 +177,9 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
           setApplied(true); setConfirmOpen(false); return;
         }
         const appId = await submitApplicationDoc(user.uid, {
-          campaignId: id, campaignTitle: c!.title, pitch: f.pitch, // i236 promoter-only
+          campaignId: id, campaignTitle: c!.title, pitch: pitch402, audience402: f.audience, avgViews402: f.avgViews, pitchChips402: f.chips, // i236 promoter-only
           price: 0, platformLink: f.platformLink.trim(), // i273 rate is campaign-set, never promoter-declared; profile link actually stored
-          expectedViews: +f.expectedViews || 0, deliveryDate: f.deliveryDate, platform: f.platform, briefVersion: briefVersion(c!),
+          expectedViews: views311, deliveryDate: f.deliveryDate, platform: f.platform, briefVersion: briefVersion(c!),
         });
         if (!still402()) return; // overnight-local submitted for A, never show/route as B
         setDone(`${l.toastOk} (ref ${appId.slice(0, 8)}).`);
@@ -278,19 +295,18 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
         <p style={{ color: "var(--gray)", fontSize: 14 }}>{sample221 ? l.sampleSub295 : `${t("ends94")} ${campaignDeadlineLabel(c)}${campaignDeadlineDays(c) >= 0 && campaignDeadlineDays(c) < 999 ? ` (${campaignDeadlineDays(c)} ${t("daysLeft94")})` : campaignDeadlineDays(c) < 0 ? ` (${t("overdue87")})` : ""} · ${c.brand}`}</p>
         {done ? <div className="ok">{done} <Link href="/dashboard/my-work?view=applications" style={{ fontWeight: 800 }}>{l.myApps}</Link></div> : (
           <form id="apply397-form" onSubmit={apply}><fieldset disabled={sample221} className={sample221 ? "sample-disabled258" : undefined} aria-describedby={sample221 ? "sample-form-note258" : undefined} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>{/* i232 sample read-only, i258 visibly disabled */}
-            {claim400 && <div className="ok" role="status" style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}><span style={{ flex: 1, minWidth: 200 }}>{{ en: "You wrote a draft before login. Use it? It replaces the draft saved in this account.", bn: "Login-এর আগে একটা draft লিখেছিলেন। ওটা ব্যবহার করবেন? এই account-এর saved draft বদলে যাবে।", hi: "Login से पहले आपने draft लिखा था। उपयोग करें? इस account का saved draft बदल जाएगा।", ne: "Login अघि तपाईंले draft लेख्नुभएको थियो। प्रयोग गर्ने? यो account को saved draft बदलिन्छ।" }[lang]}</span><button type="button" className="btn btn-purple" style={{ minHeight: 44 }} onClick={() => { const claimed402 = { pitch: String(claim400.pitch || ""), price: "", platform: ["Facebook","TikTok","YouTube"].includes(String(claim400.platform)) ? String(claim400.platform) : "Facebook", platformLink: String(claim400.platformLink || ""), expectedViews: String(claim400.expectedViews || ""), deliveryDate: String(claim400.deliveryDate || "") }; try { localStorage.setItem(draftKey400, JSON.stringify(claimed402)); } catch { setErr("Could not save the draft on this device — your guest draft is kept, please try again."); return; } setF(claimed402); try { localStorage.removeItem(`bhuiyan-apply-draft314:guest:${id}`); localStorage.removeItem("bhuiyan-apply-draft314:" + id); } catch {} setClaim400(null); }}>{{ en: "Use draft", bn: "Draft ব্যবহার করুন", hi: "Draft उपयोग करें", ne: "Draft प्रयोग गर्नुहोस्" }[lang]}</button><button type="button" className="btn btn-ghost" style={{ minHeight: 44 }} onClick={() => { try { localStorage.removeItem(`bhuiyan-apply-draft314:guest:${id}`); localStorage.removeItem("bhuiyan-apply-draft314:" + id); } catch {} setClaim400(null); }}>{{ en: "Discard", bn: "বাদ দিন", hi: "हटाएँ", ne: "हटाउनुहोस्" }[lang]}</button></div>}
+            {claim400 && <div className="ok" role="status" style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}><span style={{ flex: 1, minWidth: 200 }}>{{ en: "You wrote a draft before login. Use it? It replaces the draft saved in this account.", bn: "Login-এর আগে একটা draft লিখেছিলেন। ওটা ব্যবহার করবেন? এই account-এর saved draft বদলে যাবে।", hi: "Login से पहले आपने draft लिखा था। उपयोग करें? इस account का saved draft बदल जाएगा।", ne: "Login अघि तपाईंले draft लेख्नुभएको थियो। प्रयोग गर्ने? यो account को saved draft बदलिन्छ।" }[lang]}</span><button type="button" className="btn btn-purple" style={{ minHeight: 44 }} onClick={() => { const claimed402 = { audience: AUD402.includes(String(claim400.audience)) ? String(claim400.audience) : "", avgViews: AVG402.some(([x]) => x === String(claim400.avgViews)) ? String(claim400.avgViews) : "", chips: Array.isArray((claim400 as any).chips) ? (claim400 as any).chips.filter((x: any) => String(x) in CHIP402) : [], price: "", platform: ["Facebook","TikTok","YouTube"].includes(String(claim400.platform)) ? String(claim400.platform) : "Facebook", platformLink: String(claim400.platformLink || ""), deliveryDate: String(claim400.deliveryDate || "") }; try { localStorage.setItem(draftKey400, JSON.stringify(claimed402)); } catch { setErr("Could not save the draft on this device — your guest draft is kept, please try again."); return; } setF(claimed402); try { localStorage.removeItem(`bhuiyan-apply-draft314:guest:${id}`); localStorage.removeItem("bhuiyan-apply-draft314:" + id); } catch {} setClaim400(null); }}>{{ en: "Use draft", bn: "Draft ব্যবহার করুন", hi: "Draft उपयोग करें", ne: "Draft प्रयोग गर्नुहोस्" }[lang]}</button><button type="button" className="btn btn-ghost" style={{ minHeight: 44 }} onClick={() => { try { localStorage.removeItem(`bhuiyan-apply-draft314:guest:${id}`); localStorage.removeItem("bhuiyan-apply-draft314:" + id); } catch {} setClaim400(null); }}>{{ en: "Discard", bn: "বাদ দিন", hi: "हटाएँ", ne: "हटाउनुहोस्" }[lang]}</button></div>}
             {appliedErr401 && <div className="err" role="alert">Could not check whether you already applied — please check My Work before applying again.</div>}{err && <div className="err" role="alert" ref={(el)=>{ el?.scrollIntoView({block:"center",behavior:"smooth"}); }}>{err}</div>}
-            <div className="field"><label className="lbl" htmlFor="pitch">{l.pitch}</label>
-              <textarea id="pitch" className="input" rows={3} required maxLength={2000} value={f.pitch} onChange={(e) => setF({ ...f, pitch: e.target.value })} placeholder={l.pitchPh} /></div>
+            {(() => { const chip402 = (on: boolean): React.CSSProperties => ({ minHeight: 44, padding: "9px 14px", borderRadius: 999, border: on ? "2px solid #6217ee" : "1.5px solid #ddd6fe", background: on ? "#6217ee" : "#fff", color: on ? "#fff" : "#2a1065", fontWeight: 700, fontSize: 14, cursor: "pointer" }); const row402: React.CSSProperties = { display: "flex", flexWrap: "wrap", gap: 8 }; return (<>
+            <div className="field"><span className="lbl" id="aud402">{SEL402[lang].aud}</span><div style={row402} role="group" aria-labelledby="aud402">{AUD402.map((x) => <button key={x} type="button" aria-pressed={f.audience === x} style={chip402(f.audience === x)} onClick={() => setF({ ...f, audience: x })}>{x}</button>)}</div></div>
+            <div className="field"><span className="lbl" id="avg402">{SEL402[lang].avg}</span><div style={row402} role="group" aria-labelledby="avg402">{AVG402.map(([x]) => <button key={x} type="button" aria-pressed={f.avgViews === x} style={chip402(f.avgViews === x)} onClick={() => setF({ ...f, avgViews: x })}>{x}</button>)}</div></div>
+            <div className="field"><span className="lbl" id="pitch402">{SEL402[lang].pitch}</span><div style={row402} role="group" aria-labelledby="pitch402">{Object.keys(CHIP402).map((k) => <button key={k} type="button" aria-pressed={f.chips.includes(k)} style={chip402(f.chips.includes(k))} onClick={() => setF({ ...f, chips: f.chips.includes(k) ? f.chips.filter((x) => x !== k) : [...f.chips, k] })}>{CHIP402[k][lang]}</button>)}</div></div>
+            </>); })()}
             <div className="field"><label className="lbl" htmlFor="platform354">Platform</label>
               <select id="platform354" className="input" value={f.platform} onChange={(e) => setF({ ...f, platform: e.target.value })}><option>Facebook</option><option>TikTok</option><option>YouTube</option></select></div>
             <div className="field"><label className="lbl" htmlFor="plink">{l.plink}</label>
               <input id="plink" className="input" type="url" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} required value={f.platformLink} onChange={(e) => setF({ ...f, platformLink: e.target.value })} placeholder={f.platform === "TikTok" ? "https://tiktok.com/@yourhandle" : f.platform === "YouTube" ? "https://youtube.com/@yourchannel" : "https://facebook.com/yourpage"} /></div>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-              <div className="field"><label className="lbl" htmlFor="views">{l.views}</label>
-                <input id="views" className="input" type="number" min={1} max={1000000000} step={1} inputMode="numeric" required value={f.expectedViews} onChange={(e) => setF({ ...f, expectedViews: e.target.value })} placeholder="150000" /></div>
-            </div>
-            {+f.expectedViews > 0 && <p className="est107" aria-live="polite">{t("est107")}: <b>${Math.min(perCreator, (+f.expectedViews / 1000000) * campaignRate(c)).toLocaleString("en-US", { maximumFractionDigits: 2 })}</b> · {t("maxPer84")} ${perCreator.toLocaleString("en-US")}</p>}
+            {(AVG402.find(([x]) => x === f.avgViews)?.[1] ?? 0) > 0 && <p className="est107" aria-live="polite">{t("est107")}: <b>${Math.min(perCreator, ((AVG402.find(([x]) => x === f.avgViews)?.[1] ?? 0) / 1000000) * campaignRate(c)).toLocaleString("en-US", { maximumFractionDigits: 2 })}</b> · {t("maxPer84")} ${perCreator.toLocaleString("en-US")}</p>}
             <div className="field"><label className="lbl" htmlFor="ddate">{l.ddate}</label>
               <input id="ddate" className="input" type="date" required min={todayDhaka314()} max={dlIso402 || undefined} value={f.deliveryDate} onChange={(e) => setF({ ...f, deliveryDate: e.target.value })} /></div>
             {!user && !demo
@@ -302,9 +318,8 @@ export default function CampaignDetail({ params }: { params: Promise<{ id: strin
               : <button type="button" className="btn btn-purple" style={{ width: "100%" }} disabled={busy || expired}
                   onClick={() => {
                     // i398 same validator as submit: modal never opens then fails invisibly
-                    if (f.pitch.trim().length < 10 || f.pitch.trim().length > 2000) { setErr(t("applyNeed84")); document.getElementById("pitch")?.focus(); return; }
+                    if (!f.audience || !f.avgViews || !f.chips.length) { setErr(SEL402[lang].need); return; }
                     if (!/^https:\/\/\S+\.\S+$/.test(f.platformLink.trim())) { setErr(t("applyNeed84")); document.getElementById("plink")?.focus(); return; }
-                    if (!Number.isInteger(+f.expectedViews) || +f.expectedViews <= 0 || +f.expectedViews > 1000000000) { setErr(t("applyNeed84")); document.getElementById("views")?.focus(); return; }
                     if (!f.deliveryDate || f.deliveryDate < todayDhaka314() || (dlIso402 && f.deliveryDate > dlIso402)) { setErr(t("applyNeed84")); document.getElementById("ddate")?.focus(); return; }
                     setErr(""); setConfirmOpen(true);
                   }}>{expired ? l.closedBtn : busy ? l.submitting : t("apply")}</button>}
