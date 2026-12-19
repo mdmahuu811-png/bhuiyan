@@ -382,7 +382,9 @@ export async function usernameTakenByOther98(username: string, uid?: string): Pr
 
 type Fs315 = typeof import("firebase/firestore");
 export type OwnerWriteCtx315 = { prevUsername: string; effectiveUsername: string; suspended: boolean;
-  userData324: Record<string, unknown> }; // i324 fresh users doc inside the tx (wallet stamp)
+  userData324: Record<string, unknown>; // i324 fresh users doc inside the tx (wallet stamp)
+  creatorData402: Record<string, unknown>;
+  registry402: "claimed" | "owned" | "foreign" | "none" | "skipped" }; // i402 profile-save repair context
 // i315 one owner write path for creators/users: claims/releases the
 // username registry in the SAME transaction as the profile write, so
 // getAfter in the new rules sees it. opts.username undefined = keep the
@@ -412,7 +414,15 @@ async function ownerWrite315(uid: string,
     const old315 = withRegistry && prevUsername && prevUsername !== effectiveUsername
       && validUsername315(prevUsername)
       ? await tx.get(fs.doc(db, "usernames", prevUsername)) : null;
-    if (reg315?.exists() && String(reg315.data().uid || "") !== uid
+    // i402 a foreign registry claim blocks ONLY an explicit username
+    // change. Keeping a legacy handle (profile UI has no username
+    // field) must never lock every profile/photo save forever when
+    // the registry doc belongs to another uid (old/duplicate account).
+    const registry402 = !withRegistry ? "skipped" as const
+      : !validUsername315(effectiveUsername) ? "none" as const
+      : reg315?.exists() ? (String(reg315.data().uid || "") === uid ? "owned" as const : "foreign" as const)
+      : "claimed" as const;
+    if (registry402 === "foreign" && opts.username !== undefined
       && opts.strictTaken) throw new Error("username-taken315");
     if (reg315 && !reg315.exists())
       tx.set(fs.doc(db, "usernames", effectiveUsername),
@@ -420,8 +430,9 @@ async function ownerWrite315(uid: string,
     if (old315?.exists() && String(old315.data().uid || "") === uid)
       tx.delete(fs.doc(db, "usernames", prevUsername)); // i315 release on rename/clear
     write(tx, fs, db, { prevUsername, effectiveUsername,
-      suspended: uData.suspended === true, userData324: uData }); // i324
-  }), 8000);
+      suspended: uData.suspended === true, userData324: uData,
+      creatorData402: cData, registry402 }); // i324/i402
+  }), 20000); // i402 slow phone networks: 8s race reported save-fail while tx still committing
   try { await attempt315(true); }
   catch (e) {
     if ((e as Error)?.message === "username-taken315") throw e; // i315 taken always blocks
@@ -450,7 +461,8 @@ export async function saveCreatorProfile(uid: string, f: ProfileForm, visible: b
   if (f.instagram !== undefined) socials.instagram = f.instagram;
   if (f.x !== undefined) socials.x = f.x;
   const creatorDoc: Record<string, unknown> = {
-    name: f.name, category: f.category, bio: f.bio,
+    uid, // i402 align legacy uid field with doc id (rules identity bind)
+    name: f.name.slice(0, 120), category: f.category, bio: f.bio.slice(0, 1000),
     platforms, // i152 no fake Facebook claim when no channel added
     socials, profileComplete: pct, ownerUid: uid, updatedAt: serverTimestamp(), // i150 publicVisible omitted when unknown (fetch failure)
     avatarUrl: typeof (f as Record<string, unknown>).avatarUrl === "string" ? (f as Record<string, unknown>).avatarUrl : "", // i149 removal persists
@@ -472,6 +484,7 @@ export async function saveCreatorProfile(uid: string, f: ProfileForm, visible: b
   // the nested users.profile copy is stripped the same way.
   const cleanCreator315 = stripTrust315(creatorDoc);
   const profileCopy315 = stripTrust315({ ...(f as Record<string, unknown>) });
+  delete profileCopy315.avatarUrl; // i402 photo data-URL lives once (creators), not duplicated in users.profile
   if (f.username !== undefined) profileCopy315.username = normUsername315(f.username);
   const userDoc: Record<string, unknown> = { profile: profileCopy315, profileComplete: pct };
   if (f.username !== undefined) userDoc.username = normUsername315(f.username); // i315 users copy never goes stale on rename
@@ -480,10 +493,42 @@ export async function saveCreatorProfile(uid: string, f: ProfileForm, visible: b
   // Username not passed (current profile UI has no username field):
   // the existing handle is claimed for legacy accounts. Passed empty:
   // cleared + registry released. Taken by another uid: username-taken315.
+  const { isReservedUsername: reserved402 } = await import("@/lib/ops18");
   await ownerWrite315(uid, { username: f.username, strictTaken: true },
     (tx, fs, db, ctx) => {
-      if (f.username === undefined && ctx.effectiveUsername)
-        cleanCreator315.username = ctx.effectiveUsername; // align stored handle with registry id
+      if (f.username === undefined && ctx.effectiveUsername) {
+        // i402 only a valid, non-reserved, registry-owned handle may
+        // stay on the public doc. Invalid/reserved/foreign/unclaimed
+        // legacy handles made rules deny EVERY save (incl. photo);
+        // remove the poisoned field (users copy keeps the value, so a
+        // later save can re-claim once rules/registry allow).
+        if (validUsername315(ctx.effectiveUsername) && !reserved402(ctx.effectiveUsername)
+            && (ctx.registry402 === "claimed" || ctx.registry402 === "owned"))
+          cleanCreator315.username = ctx.effectiveUsername;
+        else cleanCreator315.username = fs.deleteField();
+      }
+      // i402 legacy private fields on the PUBLIC creators doc denied
+      // every merged update; delete them here (they belong in users).
+      for (const k402 of ["email","phone","contactPhone","payoutWallet177","payoutWallet","account","holderName","password","earnings","balance","availableCents","pendingCents","paidCents","payoutReservedCents234","termsVersion281","termsAcceptedAt281","ageAttested","ageAttestedAt"])
+        if (k402 in ctx.creatorData402) cleanCreator315[k402] = fs.deleteField();
+      // i402 legacy over-cap tagline/fromPrice also poisoned merged updates.
+      if (typeof ctx.creatorData402.tagline === "string" && ctx.creatorData402.tagline.length > 200)
+        cleanCreator315.tagline = ctx.creatorData402.tagline.slice(0, 200);
+      if (typeof ctx.creatorData402.fromPrice === "number"
+          && (ctx.creatorData402.fromPrice < 0 || ctx.creatorData402.fromPrice > 1000000))
+        cleanCreator315.fromPrice = Math.min(1000000, Math.max(0, ctx.creatorData402.fromPrice));
+      // i402 publicVisible=true without verified denied every save;
+      // visibility is verification-granted, so unpoison to hidden.
+      const verified402 = ctx.creatorData402.verified === true || ctx.userData324.verified === true;
+      if (!verified402 && (cleanCreator315.publicVisible === true
+          || ctx.creatorData402.publicVisible === true || ctx.userData324.publicVisible === true)) {
+        cleanCreator315.publicVisible = false;
+        userDoc.publicVisible = false;
+      }
+      // i402 legacy over-cap users fields poisoned merged updates.
+      if (typeof ctx.userData324.contactPhone === "string" && ctx.userData324.contactPhone.length > 20)
+        userDoc.contactPhone = ctx.userData324.contactPhone.slice(0, 20);
+      // termsVersion281 is immutable in rules: never rewrite it here.
       if (ctx.suspended) { // i315 suspended can never re-publish via a stale tab; save still succeeds, stays hidden
         cleanCreator315.publicVisible = false;
         userDoc.publicVisible = false;

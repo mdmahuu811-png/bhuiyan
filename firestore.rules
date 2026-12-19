@@ -260,13 +260,14 @@ service cloud.firestore {
       allow update: if (isAdmin() && (request.resource.data.get('role', 'creator') == 'creator'
             || request.resource.data.get('role', '') == resource.data.get('role', ''))) // i324 a NEW admin/brand role can never be minted; a legacy role may only stay exactly unchanged (role grants nothing)
         || (isOwner(uid) && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role','verified','suspended']) // i315 owner cannot lift own suspension
-            && !(request.resource.data.get('verificationStatus', '') in ['approved', 'verified'])
-            && (request.resource.data.get('publicVisible', false) != true || resource.data.get('verified', false) == true) // i248 unverified cannot self-publish
-            && !(request.resource.data.get('publicVisible', false) == true && resource.data.get('suspended', false) == true) // i315 suspended cannot (re-)publish; set publicVisible false in the same update to edit
-            && request.resource.data.get('payoutReservedCents234', 0) is int
+            && (!('verificationStatus' in request.resource.data.diff(resource.data).affectedKeys()) || !(request.resource.data.get('verificationStatus', '') in ['approved', 'verified']) || request.resource.data.get('verificationStatus', '') == resource.data.get('verificationStatus', '')) // i402 approved legacy status must not lock profile edits; only NEW self-approval blocked
+            && (request.resource.data.get('publicVisible', false) != true || resource.data.get('verified', false) == true || request.resource.data.get('publicVisible', false) == resource.data.get('publicVisible', false)) // i248/i402 unverified cannot NEWLY self-publish; unchanged legacy visibility never locks edits
+            && !(request.resource.data.get('publicVisible', false) == true && resource.data.get('suspended', false) == true && 'publicVisible' in request.resource.data.diff(resource.data).affectedKeys()) // i315 suspended cannot (re-)publish
+            && ((request.resource.data.get('payoutReservedCents234', 0) is int
             && request.resource.data.get('payoutReservedCents234', 0) >= 0
             && request.resource.data.get('payoutReservedCents234', 0)
-                 >= resource.data.get('payoutReservedCents234', 0) // i371 owner can NEVER decrease/reset the reservation counter (only admin mark-failed/payment txs release it); increase is bound exact by payout-create getAfter
+                 >= resource.data.get('payoutReservedCents234', 0)) // i371 owner can NEVER decrease/reset the reservation counter (only admin mark-failed/payment txs release it); increase is bound exact by payout-create getAfter
+                || request.resource.data.get('payoutReservedCents234', 0) == resource.data.get('payoutReservedCents234', 0)) // i402 unchanged legacy value never locks profile edits
             // i324 (0.5) wallet stamps: server-time only, count +1 only
             // (legacy wallet without a count starts at 2, never exempt),
             // first-stamp immutable, destination change requires the
@@ -291,8 +292,8 @@ service cloud.firestore {
                 || (request.resource.data.get('walletChangedAt324', request.time - duration.value(1, 'h')) == request.time
                     && 'walletChangeCount324' in request.resource.data.diff(resource.data).affectedKeys() // i371 count MUST move with every destination change, else count stays 1 = cooling-exempt forever
                     && resource.data.get('suspended', false) != true)) // i324 suspended cannot change wallet
-            && request.resource.data.get('contactPhone', '') is string && request.resource.data.get('contactPhone', '').size() <= 20 // i268 phone cap
-            && request.resource.data.get('termsVersion281', '') is string && request.resource.data.get('termsVersion281', '').size() <= 40
+            && request.resource.data.get('contactPhone', '') is string && (request.resource.data.get('contactPhone', '').size() <= 20 || request.resource.data.get('contactPhone', '') == resource.data.get('contactPhone', '')) // i268/i402 cap, unchanged legacy never locks edits
+            && request.resource.data.get('termsVersion281', '') is string && (request.resource.data.get('termsVersion281', '').size() <= 40 || request.resource.data.get('termsVersion281', '') == resource.data.get('termsVersion281', ''))
             && (!('termsVersion281' in resource.data) || request.resource.data.get('termsVersion281', '') == resource.data.termsVersion281) // i281 acceptance record immutable once set
             && (!('username' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.get('username', '') == '' || ownsUsername(uid, request.resource.data.username)) // i315 handle change must be registry-owned; unrelated writes untouched
             && (!('termsAcceptedAt281' in resource.data) || request.resource.data.get('termsAcceptedAt281', resource.data.termsAcceptedAt281) == resource.data.termsAcceptedAt281)
@@ -346,17 +347,17 @@ service cloud.firestore {
       // Owner edits own profile but cannot self-verify; admin sets verified.
       allow update: if isAdmin()
         || (isOwner(uid) && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['verified','suspended','rating','jobs','followers','reach','avgViews','reviewCount','reviewsCount','subscribers']) // i315 trust fields + suspension admin-only
-            && (request.resource.data.get('publicVisible', false) != true || resource.data.get('verified', false) == true) // i248
-            && !(request.resource.data.get('publicVisible', false) == true && isSuspended(uid)) // i315 suspended cannot (re-)publish
+            && (request.resource.data.get('publicVisible', false) != true || resource.data.get('verified', false) == true || request.resource.data.get('publicVisible', false) == resource.data.get('publicVisible', false)) // i248/i402 no NEW self-publish; unchanged legacy never locks edits
+            && !(request.resource.data.get('publicVisible', false) == true && isSuspended(uid) && 'publicVisible' in request.resource.data.diff(resource.data).affectedKeys()) // i315 suspended cannot (re-)publish
             && request.resource.data.get('ownerUid', uid) == uid && request.resource.data.get('uid', uid) == uid // i315 identity fields bound to doc id
-            && !(request.resource.data.get('verificationStatus', '') in ['approved', 'verified'])
+            && (!('verificationStatus' in request.resource.data.diff(resource.data).affectedKeys()) || !(request.resource.data.get('verificationStatus', '') in ['approved', 'verified']) || request.resource.data.get('verificationStatus', '') == resource.data.get('verificationStatus', '')) // i402 approved legacy status must not lock profile/photo edits
             && !request.resource.data.keys().hasAny(['email','phone','contactPhone','payoutWallet177','payoutWallet','account','holderName','password','earnings','balance','availableCents','pendingCents','paidCents','payoutReservedCents234','termsVersion281','termsAcceptedAt281','ageAttested','ageAttestedAt']) // i253 public doc never carries private fields
         && request.resource.data.get('name', '') is string && request.resource.data.get('name', '').size() <= 120 // i255 public caps
         && request.resource.data.get('bio', '') is string && request.resource.data.get('bio', '').size() <= 1000
-        && request.resource.data.get('tagline', '') is string && request.resource.data.get('tagline', '').size() <= 200
+        && request.resource.data.get('tagline', '') is string && request.resource.data.(get('tagline', '').size() <= 200 || request.resource.data.get('tagline', '') == resource.data.get('tagline', ''))
         && request.resource.data.get('profileComplete', 0) is number && request.resource.data.get('profileComplete', 0) >= 0 && request.resource.data.get('profileComplete', 0) <= 100
-        && request.resource.data.get('fromPrice', 0) is number && request.resource.data.get('fromPrice', 0) >= 0 && request.resource.data.get('fromPrice', 0) <= 1000000
-            && (request.resource.data.get('username', '') == ''
+        && (request.resource.data.get('fromPrice', 0) is number && request.resource.data.get('fromPrice', 0) >= 0 && request.resource.data.get('fromPrice', 0) <= 1000000 || request.resource.data.get('fromPrice', 0) == resource.data.get('fromPrice', 0))
+            && (request.resource.data.get('username', '') == '' || request.resource.data.get('username', '') == resource.data.get('username', '') // i402 unchanged legacy handle never locks edits
             || (request.resource.data.username is string && request.resource.data.username.matches('[a-z0-9_]{3,30}')
                     && !reservedUsername(request.resource.data.username)
                     && ownsUsername(uid, request.resource.data.username)))); // i315 must own usernames/{name} (same-batch claim ok); i253 no reserved-handle impersonation
@@ -383,16 +384,16 @@ service cloud.firestore {
                 && ownsUsername(uid, request.resource.data.username)))); // i315 must own usernames/{name} (same-batch claim ok); i253 no reserved-handle impersonation
       allow update: if isAdmin() || (isOwner(uid) && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['verified','suspended','rating','jobs','followers','reach','avgViews','reviewCount','reviewsCount','subscribers']) // i315 trust fields + suspension admin-only
         && (request.resource.data.get('publicVisible', false) != true || resource.data.get('verified', false) == true) // i248
-        && !(request.resource.data.get('publicVisible', false) == true && isSuspended(uid)) // i315 suspended cannot (re-)publish
+        && !(request.resource.data.get('publicVisible', false) == true && isSuspended(uid) && 'publicVisible' in request.resource.data.diff(resource.data).affectedKeys()) // i315 suspended cannot (re-)publish
         && request.resource.data.get('ownerUid', uid) == uid && request.resource.data.get('uid', uid) == uid // i315 identity fields bound to doc id
-        && !(request.resource.data.get('verificationStatus', '') in ['approved', 'verified'])
+        && (!('verificationStatus' in request.resource.data.diff(resource.data).affectedKeys()) || !(request.resource.data.get('verificationStatus', '') in ['approved', 'verified']) || request.resource.data.get('verificationStatus', '') == resource.data.get('verificationStatus', '')) // i402 approved legacy must not lock edits
         && !request.resource.data.keys().hasAny(['email','phone','contactPhone','payoutWallet177','payoutWallet','account','holderName','password','earnings','balance','availableCents','pendingCents','paidCents','payoutReservedCents234','termsVersion281','termsAcceptedAt281','ageAttested','ageAttestedAt']) // i253 public doc never carries private fields
         && request.resource.data.get('name', '') is string && request.resource.data.get('name', '').size() <= 120 // i255 public caps
         && request.resource.data.get('bio', '') is string && request.resource.data.get('bio', '').size() <= 1000
-        && request.resource.data.get('tagline', '') is string && request.resource.data.get('tagline', '').size() <= 200
+        && request.resource.data.get('tagline', '') is string && request.resource.data.(get('tagline', '').size() <= 200 || request.resource.data.get('tagline', '') == resource.data.get('tagline', ''))
         && request.resource.data.get('profileComplete', 0) is number && request.resource.data.get('profileComplete', 0) >= 0 && request.resource.data.get('profileComplete', 0) <= 100
-        && request.resource.data.get('fromPrice', 0) is number && request.resource.data.get('fromPrice', 0) >= 0 && request.resource.data.get('fromPrice', 0) <= 1000000
-        && (request.resource.data.get('username', '') == ''
+        && (request.resource.data.get('fromPrice', 0) is number && request.resource.data.get('fromPrice', 0) >= 0 && request.resource.data.get('fromPrice', 0) <= 1000000 || request.resource.data.get('fromPrice', 0) == resource.data.get('fromPrice', 0))
+        && (request.resource.data.get('username', '') == '' || request.resource.data.get('username', '') == resource.data.get('username', '') // i402 unchanged legacy handle never locks edits
             || (request.resource.data.username is string && request.resource.data.username.matches('[a-z0-9_]{3,30}')
                 && !reservedUsername(request.resource.data.username)
                 && ownsUsername(uid, request.resource.data.username)))); // i315 must own usernames/{name} (same-batch claim ok); i253 no reserved-handle impersonation

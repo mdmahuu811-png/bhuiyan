@@ -220,18 +220,25 @@ export default function P() {
 
   function pickImage(file: File | undefined) {
     if (!file) return;
-    if (!["image/jpeg", "image/png", "image/gif", "image/webp"].includes(file.type)) { setErr(t("photoType89")); return; }
+    if (file.type && !file.type.startsWith("image/")) { setErr(t("photoType89")); return; } // i402 phone HEIC/empty-type: let decode decide
     // No 5MB pre-reject: resize first, whatever the original size.
     const img = new Image(); const url = URL.createObjectURL(file);
     img.onload = () => {
       if (!img.width || !img.height) { URL.revokeObjectURL(url); setErr(t("photoBad89")); return; }
       const side = Math.min(img.width, img.height); // square centre-crop
-      const cv = document.createElement("canvas"); cv.width = 256; cv.height = 256;
-      const ctx = cv.getContext("2d");
-      if (ctx) { ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, 256, 256); // white bg for transparency
-        ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 256, 256); }
+      // i402 free path, no Storage/Blaze: small compressed data-URL in
+      // Firestore, stepped down until safely under ~60KB.
+      let data402 = "";
+      for (const [px402, q402] of [[192, 0.82], [160, 0.75], [128, 0.7], [96, 0.65]] as const) {
+        const cv = document.createElement("canvas"); cv.width = px402; cv.height = px402;
+        const ctx = cv.getContext("2d");
+        if (ctx) { ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, px402, px402);
+          ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, px402, px402); }
+        data402 = cv.toDataURL("image/jpeg", q402);
+        if (data402.length < 60000) break;
+      }
       URL.revokeObjectURL(url); setImgErr150(false);
-      setF((cur) => ({ ...cur, avatarUrl: cv.toDataURL("image/jpeg", 0.85) }));
+      setF((cur) => ({ ...cur, avatarUrl: data402 }));
     };
     img.onerror = () => { URL.revokeObjectURL(url); setErr(t("photoBad89")); };
     img.src = url;
@@ -301,7 +308,8 @@ export default function P() {
       cacheLocal152(); // i152 cache only after server success — failed save never looks saved
       setEverSaved151(true); setF(clean); setSnap(JSON.stringify(clean));
       setSavedAt(time152()); window.dispatchEvent(new Event("iftopia-form-saved402")); setMsg(t("savedAccount73")); setEditUrl200(false);
-    } catch { setErr(t("saveFail98")); }
+    } catch (e402) { const c402 = String((e402 as { code?: string })?.code || (e402 as Error)?.message || "");
+      setErr(t("saveFail98") + (c402 ? " (" + c402.slice(0, 60) + ")" : "")); } // i402 honest error code, never silent
     finally { setBusy(false); }
   }
   const section = (icon: string, title: string, sub: string, body: React.ReactNode) => (
@@ -332,7 +340,7 @@ export default function P() {
               ? <img src={f.avatarUrl} alt={f.name || t("profilePhoto152")} width={148} height={148} decoding="async" onError={() => setImgErr150(true)} />
               : initials156(f.name || user?.name)}</span>
             <label className="pf306-cam" title={t("changePhoto73")} aria-label={t("changePhoto73")}><LineIcon name="edit206" size={17} />
-              <input type="file" accept="image/jpeg,image/png,image/gif,image/webp" hidden aria-label={t("changePhoto73")}
+              <input type="file" accept="image/*" hidden aria-label={t("changePhoto73")}
                 onChange={(e) => { pickImage(e.target.files?.[0]); e.target.value = ""; }} /></label>
           </span>
           <span className="pf306-main">
@@ -403,7 +411,7 @@ export default function P() {
           <div>
             <div className="id159-photoact">
               <label className="btn btn-ghost pf73-changephoto"><LineIcon name="camera" size={17} />{t("changePhoto73")}
-                <input type="file" accept="image/jpeg,image/png,image/gif,image/webp" hidden aria-label={t("changePhoto73")}
+                <input type="file" accept="image/*" hidden aria-label={t("changePhoto73")}
                   onChange={(e) => { pickImage(e.target.files?.[0]); e.target.value = ""; }} /></label>
               <small className="pf73-help">{t("photoHint150")}</small>
               {f.avatarUrl && <button type="button" className="btn btn-ghost pf98-remove"
