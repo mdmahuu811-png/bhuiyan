@@ -4401,7 +4401,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
     &&st329.includes('fetchAdminCounts329')&&st329.includes('fetchDocsByIds329')
     &&st329.includes('indexPending329')&&st329.includes('legacy329'));
  ok('i329 composite indexes in repo (10 status+createdAt + i347 liability sums, publish pending)',
-    idx329.indexes.length===27 /* i390 deletion request-time index, publish at upload */&&idx329.indexes.filter(i=>i.fields[1].fieldPath==='createdAt').length===15
+    idx329.indexes.length===28 /* i402r28 notifications ownerUid+createdAt, publish at upload */&&idx329.indexes.filter(i=>i.fields[1].fieldPath==='createdAt').length===16
     &&idx329.indexes.some(i=>i.collectionGroup==='orders'&&i.fields[1].fieldPath==='amountCents')
     &&idx329.indexes.some(i=>i.collectionGroup==='payoutRequests'&&i.fields[1].fieldPath==='paidCents322')
     &&idx329.indexes.some(i=>i.collectionGroup==='campaigns'&&i.fields[1].fieldPath==='budgetCents')
@@ -7080,5 +7080,62 @@ ok("i402r29 account differs canonical plus880 equals 01 no false warning",
 ok("i402 center hit area capped to own tab, never steals adjacent tabs",
   R340("src/app/globals.css").includes("center-hit402")
   && R340("src/app/globals.css").includes(".tab328-ai::before{width:min(68px,100%)!important}"));
+ok("i402r28 R36 notifications server orderBy desc legacy merge unordered fallback index",
+  R340("src/lib/store.ts").includes("fetchNotifs402r28")
+  && R340("src/lib/store.ts").includes('fs.orderBy("createdAt", "desc")')
+  && R340("firestore.indexes.json").includes('"collectionGroup": "notifications"'));
+ok("i402r28 R23 funding reference cross-campaign scan fail-closed same-campaign tx guard",
+  R340("src/lib/store.ts").includes("fundingRefDup402r28")
+  && R340("src/lib/store.ts").includes("funding-ref-check-failed402r28")
+  && R340("src/lib/store.ts").includes("funded-reference-required402r28")
+  && R340("src/app/dashboard/admin/page.tsx").includes("funding-ref-duplicate402r28|"));
+ok("i402r28 R97 FX band rules and client share 5 percent hard ceiling",
+  R340("firestore.rules").includes("r.get('fxRate', 0) * 0.95 - 100")
+  && R340("firestore.rules").includes("r.get('fxRate', 0) * 1.05 + 100")
+  && !R340("firestore.rules").includes("r.get('fxRate', 0) * 0.5")
+  && R340("src/lib/store.ts").includes("receipt-fx-hard402r28"));
+{ // i402r28 pure sims: funding ref net/dup/required + receipt FX cap
+ const st402r28 = R340("src/lib/store.ts");
+ const pure402r28 = st402r28.slice(st402r28.indexOf("export const centsOf250"),
+   st402r28.indexOf("// i334-pure-end"));
+ const js402r28 = ts.transpileModule(pure402r28,
+   { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
+ const tmp402r28 = join(root, ".selftest-i402r28.mjs");
+ writeFileSync(tmp402r28, js402r28);
+ try {
+  const m402r28 = await import(tmp402r28);
+  const docs402r28 = [
+    { campaignId: "stake", instalments: [
+      { amountCents: 400000, reference: "TX-ABC 123" }] },
+    { campaignId: "moved", instalments: [
+      { amountCents: 200000, reference: "TXOLD99" },
+      { amountCents: -200000, reference: "txold99" }] }];
+  ok("i402r28 sim funding ref dup cross-campaign norm net-zero freed own excluded",
+    m402r28.fundingRefDup402r28(docs402r28, "xbet", "txabc123")?.netCents === 400000
+    && m402r28.fundingRefDup402r28(docs402r28, "xbet", "TXOLD99") === null
+    && m402r28.fundingRefDup402r28(docs402r28, "stake", "TXABC123") === null
+    && m402r28.fundingRefDup402r28(docs402r28, "xbet", "ab") === null);
+  ok("i402r28 sim funding reference required only new money traceable rail",
+    m402r28.fundingRefRequired402r28("Binance", "", 700000) === true
+    && m402r28.fundingRefRequired402r28("bKash", "—", 5000) === true
+    && m402r28.fundingRefRequired402r28("Binance", "TXABC123", 700000) === false
+    && m402r28.fundingRefRequired402r28("Binance", "", -5000) === false
+    && m402r28.fundingRefRequired402r28("Bank transfer", "", 700000) === false);
+  const good402r28 = { trxId: "ABC123XYZ9", paidAt: new Date().toISOString(),
+    bdtPaisa: 456700, fxRate: 122.5, method: "bKash", usdCents: 3742,
+    nameMatch: true, accountLast3: "678" };
+  const ctx402r28 = { method: "bKash", account: "01712345678" };
+  ok("i402r28 sim receipt FX 1pct enforce 5pct hard cap override cannot pass",
+    m402r28.validateReceipt322(good402r28, ctx402r28).length === 0
+    && m402r28.validateReceipt322({ ...good402r28, bdtPaisa: 470000 },
+        { ...ctx402r28, enforceFx376: true }).includes("receipt-fx-mismatch376")
+    && m402r28.validateReceipt322({ ...good402r28, bdtPaisa: 470000 },
+        ctx402r28).length === 0
+    && m402r28.validateReceipt322({ ...good402r28, bdtPaisa: 600000 },
+        ctx402r28).includes("receipt-fx-hard402r28")
+    && m402r28.validateReceipt322({ ...good402r28, bdtPaisa: 300000 },
+        ctx402r28).includes("receipt-fx-hard402r28"));
+ } finally { unlinkSync(tmp402r28); }
+}
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

@@ -506,6 +506,9 @@ const ERR309: Record<string, string> = {
   "funded-date334": "Received date must be a real date, not in the future. / টাকা পাওয়ার তারিখ সঠিক হতে হবে, ভবিষ্যতের তারিখ নয়।",
   "funded-method334": "Write how the brand money arrived (method, e.g. bank / Binance / bKash). / ব্র্যান্ডের টাকা কীভাবে এসেছে লিখুন (method, যেমন bank / Binance / bKash)।",
   "funded-reference334": "Reference is too long (max 120 characters). / Reference বেশি লম্বা (সর্বোচ্চ ১২০ অক্ষর)।",
+  "funded-reference-required402r28": "⛔ Binance/bKash/Nagad brand money needs its TxID/reference — new money without a reference is unprovable later. Nothing was recorded. / Binance/bKash/Nagad brand money-তে TxID/reference লাগবেই — reference ছাড়া নতুন টাকা রেকর্ড হবে না। কিছু রেকর্ড হয়নি।",
+  "funding-ref-check-failed402r28": "⛔ Could not verify this reference against other campaigns — brand money was NOT recorded. Refresh and save again. / অন্য campaign-এর সঙ্গে reference যাচাই করা যায়নি — brand money রেকর্ড হয়নি। Refresh করে আবার save করুন।",
+  "receipt-fx-hard402r28": "⛔ BDT is over 5% away from USD × FX — that figure is wrong, no override can save it. Fix BDT or FX. Nothing recorded. / টাকা USD×FX থেকে ৫%-এর বেশি দূরে — এই হিসাব ভুল, override দিয়েও save হবে না। BDT বা FX ঠিক করুন। কিছু রেকর্ড হয়নি।",
   "funded-record-rules-pending334": "Campaign saved, but the brand money record was NOT saved (rules pending) — edit and save the record again. / Campaign সেভ হয়েছে, কিন্তু ব্র্যান্ডের টাকার রেকর্ড সেভ হয়নি — edit করে আবার সেভ করুন।",
   // i338 friendly bn/en errors (1.3 proof verdict)
   "views-decreased338": "Counted views cannot go below the saved count — lower the amount instead if money must come down. / Counted views সেভ করা সংখ্যার নিচে নামানো যাবে না — টাকা কমাতে হলে amount কমান।",
@@ -624,6 +627,9 @@ const errText309 = (err: unknown) => {
     const [, count398, gross398, paid398, rest398, unknown398] =
       m.split("|").map(Number);
     return `⛔ ${count398 || "?"} active order(s) still open (checking/pending/disputed/unknown) — gross ${money308(gross398 || 0)} · paid ${money308(paid398 || 0)} · remaining ${money308(rest398 || 0)}${unknown398 ? ` · ⚠️ ${unknown398} order(s) with unknown amount` : ""}. Deletion cannot be marked handled until every order is paid or closed. Nothing was handled. / এখনো active order খোলা আছে — সব order paid/closed না হলে deletion handled হবে না।`; }
+  if (m.startsWith("funding-ref-duplicate402r28|")) { // i402r28 R23 same TxID twice
+    const [, camp402r28, net402r28, delta402r28] = m.split("|");
+    return `⛔ This reference/TxID is already recorded on campaign ${camp402r28 || "?"} (${money308(Number(net402r28) || 0)} net) — adding ${money308(Number(delta402r28) || 0)} under the same TxID would count one receipt twice. Brand money was NOT recorded. If this is the same receipt being adjusted, use Correct total with a reason on that campaign; if the money moved, clear it there first. / এই reference/TxID আগেই campaign ${camp402r28 || "?"}-তে রেকর্ড আছে (${money308(Number(net402r28) || 0)}) — একই TxID-তে আবার ${money308(Number(delta402r28) || 0)} যোগ করলে এক রসিদ দুইবার গণনা হবে। Brand money রেকর্ড হয়নি। একই রসিদের সংশোধন হলে ওই campaign-এ কারণসহ Correct total ব্যবহার করুন; টাকা সরানো হলে আগে ওখানে clear করুন।`; }
   if (m.startsWith("funding-stale-total402r9|")) { // i402r8 other-tab instalment
     const [, expected402r8, fresh402r8, add402r8] = m.split("|").map(Number);
     return `⛔ Brand money changed after you opened this form — recorded total was ${money308(expected402r8 || 0)}, now ${money308(fresh402r8 || 0)}. Your ${add402r8 ? `instalment ${money308(add402r8)}` : "change"} was NOT saved (nothing cancelled, nothing double-added). Refresh, reopen the campaign, check the instalment history, then save again. / Form খোলার পর brand money বদলে গেছে — কিছু save হয়নি। Refresh করে campaign আবার খুলে history দেখে আবার save করুন।`; }
@@ -875,7 +881,6 @@ export default function P() {
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [revNotes362, setRevNotes362] = useState<Record<string, string>>({}); // i362 revision reason (promoter sees) ≠ internal note
   const [viewsIn, setViewsIn] = useState<Record<string, string>>({});
-  const [linkViewsIn402, setLinkViewsIn402] = useState<Record<string, string[]>>({}); // i402 per-link counted views
   const [fxIn338, setFxIn338] = useState<Record<string, string>>({}); // i338 (1.3) display-only taka echo rate, admin-entered, never saved
   // i338 (1.4) payout run mode: snapshot of pending ids at run start,
   // per-item checklist ticks (local only), CSV status/method filter.
@@ -1202,7 +1207,7 @@ export default function P() {
     if (fxNum322 > 0 && bdtPaisa322 > 0 && expectedBdt362 > 0
         && Math.abs(bdtPaisa322 - expectedBdt362) > Math.max(100, expectedBdt362 * 0.01)) {
       // i376 mismatch needs a written audited reason, not a bare confirm
-      const typed376 = await prompt397(`⚠️ BDT ${bdtEcho322(bdtPaisa322)} does not match ${money308(payCents322)} × FX ${fxNum322} = ${bdtEcho322(expectedBdt362)} (implied FX ${(bdtPaisa322 / payCents322).toFixed(2)}).\nType the override reason to save anyway (audited) / Override-এর কারণ লিখুন (audit হবে):`, "");
+      const typed376 = await prompt397(`⚠️ BDT ${bdtEcho322(bdtPaisa322)} does not match ${money308(payCents322)} × FX ${fxNum322} = ${bdtEcho322(expectedBdt362)} (implied FX ${(bdtPaisa322 / payCents322).toFixed(2)}). Override is allowed only within 5% (i402r28).\nType the override reason to save anyway (audited) / Override-এর কারণ লিখুন (audit হবে):`, "");
       if (!typed376 || typed376.trim().length < 3) return;
       fxOverride376 = typed376.trim();
     }
@@ -1298,7 +1303,7 @@ export default function P() {
     { label: string; target: string; at: string; result: string } | null>(null);
   // i338 (1.3) duplicate proof links across the loaded orders (canonical)
   const dupMap338 = useMemo(() => duplicateProof338(orders.map((o) =>
-    ({ id: o.id, proofLink: o.proofLink, liveLink: o.proof?.liveLink, proofLinks: o.proofLinks }))), [orders]);
+    ({ id: o.id, proofLink: o.proofLink, liveLink: o.proof?.liveLink }))), [orders]);
   const trunc311 = Object.entries(pageMeta329)
     .filter(([, m]) => m.hasMore).map(([n]) => n); // i313 truncated queues never hard-block
   const tabReady329 = loadedTabs329.includes(tab);
@@ -3668,17 +3673,8 @@ export default function P() {
             const viewsRaw338 = viewsIn[o.id];
             const parsed338 = viewsRaw338 !== undefined && viewsRaw338.trim() !== ""
               ? parseViews338(viewsRaw338) : (o.countedViews || 0);
-            // i402 per-link counted views; total is always their sum.
-            const proofLinks402 = o.proofLinks || [];
-            const perLink402 = proofLinks402.map((l, i402) => {
-              const raw402 = linkViewsIn402[o.id]?.[i402];
-              if (raw402 !== undefined) return raw402.trim() === "" ? 0 : parseViews338(raw402);
-              return l.countedViews || (i402 === 0 && proofLinks402.every((x) => !x.countedViews) ? (o.countedViews || 0) : 0);
-            });
-            const viewsParseErr338 = parsed338 === null || perLink402.some((v) => v === null);
-            const views = proofLinks402.length
-              ? perLink402.reduce<number>((a, v) => a + (v || 0), 0)
-              : (parsed338 ?? (o.countedViews || 0));
+            const viewsParseErr338 = parsed338 === null;
+            const views = parsed338 ?? (o.countedViews || 0);
             const capCents309 = o.capCents309 && o.capCents309 > 0 ? o.capCents309 : Math.floor(cap * 100);
             const suggested = o.ratePerMillion ? accruedFor(views, o.ratePerMillion, capCents309 > 0 ? capCents309 / 100 : cap) : 0;
             const amt = amtIn[o.id] !== undefined && amtIn[o.id] !== "" ? Number(amtIn[o.id])
@@ -3723,7 +3719,7 @@ export default function P() {
                 {` · Snapshot cap ${o.capCents309 ? money308(o.capCents309) : "unknown"}`}{camp ? ` · Campaign cap $${cap.toFixed(2)}` : ""} · Counted views: {(o.countedViews || 0).toLocaleString("en-US")}
                 · Amount: {o.amountKnown402r25 === false ? "Unknown / অজানা" : money308(centsOf250(o))}{o.deliveryDate ? ` · Due ${o.deliveryDate}` : ""}</div>
               {proofUrl338 && <div className="adm308-muted">
-                Proof: <a href={safeHref309(proofUrl338)} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>live post ↗</a><LinkHost392 url={proofUrl338} />{proofLinks402.length > 1 && <> · {proofLinks402.length}/20 videos: {proofLinks402.map((l, i402) => <span key={l.platform + l.id}> <a href={safeHref309(l.url)} target="_blank" rel="noreferrer">Video {i402 + 1} ↗</a>{l.countedViews ? ` (${l.countedViews.toLocaleString("en-US")})` : ""}</span>)}</>}
+                Proof: <a href={safeHref309(proofUrl338)} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>live post ↗</a><LinkHost392 url={proofUrl338} />
                 {author402r25?.state === "match" && <span className="badge green"> ✔ author matches channel ({author402r25.proofChannel})</span>}
                 {author402r25?.state === "mismatch" && <span className="badge red"> ⛔ author {author402r25.proofChannel} ≠ promoter channel — approve needs typed override</span>}
                 {author402r25?.state === "unknown" && <span className="badge amber"> ⚠️ author not auto-verifiable — approve needs typed override</span>}
@@ -3956,19 +3952,11 @@ export default function P() {
                 </div></div>}
               {!paid && <>
                 <div className="adm308-form" style={{ marginTop: 12 }}>
-                  {proofLinks402.map((l, i402) => (
-                    <label key={l.platform + l.id}>Video {i402 + 1} counted views / ভিউ — <a href={safeHref309(l.url)} target="_blank" rel="noreferrer">{l.platform} ↗</a>
-                      <input className="input" type="text" inputMode="numeric" autoComplete="off"
-                        aria-label={`Video ${i402 + 1} counted views`}
-                        value={linkViewsIn402[o.id]?.[i402] ?? String(perLink402[i402] || "")}
-                        onChange={(e) => { const arr = proofLinks402.map((_, j) => linkViewsIn402[o.id]?.[j] ?? String(perLink402[j] || "")); arr[i402] = e.target.value; setLinkViewsIn402({ ...linkViewsIn402, [o.id]: arr }); }} />
-                      <span className="adm308-muted">{perLink402[i402] === null ? ERR309["views-parse338"] : `= ${viewsEcho338(perLink402[i402] || 0)} views`}</span></label>))}
                   <label>Counted views / গণনা করা ভিউ (১.৫ লাখ · 1.5M · 15 lakh · 1,500,000)
                     <input className="input" type="text" inputMode="text" autoComplete="off"
                       aria-label="Counted views, lakh Bangla digits or M allowed"
                       placeholder="১.৫ লাখ / 1.5M / 1,500,000"
-                      value={proofLinks402.length ? String(views) : (viewsIn[o.id] ?? (o.countedViews || ""))}
-                      disabled={proofLinks402.length > 0}
+                      value={viewsIn[o.id] ?? (o.countedViews || "")}
                       onChange={(e) => setViewsIn({ ...viewsIn, [o.id]: e.target.value })} />
                     <span className="adm308-muted">{viewsParseErr338 ? ERR309["views-parse338"]
                       : `= ${viewsEcho338(views)} views`}</span></label>
@@ -4029,8 +4017,7 @@ export default function P() {
                     }
                     act("order.proof.approve" + (capOverride311 ? ".cap-override" : ""), o.id,
                     () => withDupOverride377((dupReason377) => withRateOverride402r14((rateReason402r14) => withAuthorPlacement402r25((authorReason402r25, placementReason402r25) => setCountedViews308(o, Math.floor(views), Math.round(amt * 100), notes[o.id] || "", true, capCents309, capOverride311, dupReason377, rateReason402r14,
-                      { proofLinkViews402: proofLinks402.length ? perLink402.map((v) => v || 0) : undefined,
-                        authorOverrideReason402r25: authorReason402r25,
+                      { authorOverrideReason402r25: authorReason402r25,
                         placementOverrideReason402r25: placementReason402r25,
                         attestation402r25: `author+logo+competitor+views ticked; author=${author402r25?.state || "unknown"} ${author402r25?.proofChannel || ""}`,
                         expectedPrev402r25: { amountCents: centsOf250(o),
@@ -4048,8 +4035,7 @@ export default function P() {
                     // i402r26 views-only carries the CAS snapshot +
                     // proof/status whitelist in store; stale tab throws
                     () => setCountedViews308(o, Math.floor(views), centsOf250(o), notes[o.id] || "", false, capCents309, false, "", "",
-                      { proofLinkViews402: proofLinks402.length ? perLink402.map((v) => v || 0) : undefined,
-                        expectedPrev402r25: { amountCents: centsOf250(o),
+                      { expectedPrev402r25: { amountCents: centsOf250(o),
                           countedViews: o.countedViews || 0,
                           status: o.status } }), // i402m views-only never writes amount (store)
                     undefined, `${Math.floor(views)} views, amount unchanged ${money308(centsOf250(o))}`);

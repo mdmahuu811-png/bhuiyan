@@ -9,7 +9,6 @@ import { normalisePortfolio, type PortfolioItem } from "@/lib/showcase";
 import { normaliseAssetPack } from "@/lib/control";
 import { normaliseRevisions, normaliseExtensions, normaliseRevisionsIncluded, type RevisionRequest, type ExtensionRequest } from "@/lib/delivery";
 import { parseDeadline402 } from "@/lib/deadline402"; // i402 consumers agree: one deadline parser everywhere
-import { parseProofLink314 } from "@/lib/prooflink314"; // i402 multi-link proof canonical dedupe
 
 const timeout = <T,>(p: Promise<T>, ms = 6000) =>
   Promise.race([p, new Promise<never>((_, rej) => setTimeout(() => rej(new Error("firestore-timeout")), ms))]);
@@ -852,36 +851,7 @@ export async function selectApplication239(adminUid: string, applicationId: stri
   }), 8000);
   return orderId;
 }
-
-// i402 multi-link proof (owner lock 2026-12-19): max 20 video links
-// per order, views summed across links, amount capped at the campaign
-// max per promoter (capCents309), links accepted until campaign
-// deadline. Legacy single proofLink reads as a one-link list.
-export type ProofLink402 = { url: string; platform: string; id: string; countedViews: number };
-export const PROOF_LINKS_MAX402 = 20;
-export function normalizeProofLinks402(raw: unknown, legacyLink = ""): ProofLink402[] {
-  const out: ProofLink402[] = []; const seen = new Set<string>();
-  const push = (urlRaw: unknown, countedRaw: unknown) => {
-    const parsed = parseProofLink314(String(urlRaw || ""));
-    if (!parsed) return;
-    const key = parsed.platform + ":" + parsed.id;
-    if (seen.has(key) || out.length >= PROOF_LINKS_MAX402) return;
-    seen.add(key);
-    out.push({ url: parsed.canonical, platform: parsed.platform, id: parsed.id,
-      countedViews: Number.isInteger(countedRaw) && Number(countedRaw) > 0 ? Number(countedRaw) : 0 });
-  };
-  if (Array.isArray(raw)) for (const x of raw) {
-    if (x && typeof x === "object") push((x as Record<string, unknown>).url, (x as Record<string, unknown>).countedViews);
-    else push(x, 0);
-  }
-  if (!out.length && legacyLink) push(legacyLink, 0);
-  return out;
-}
-export const proofLinksOf402 = (d: Record<string, unknown>): ProofLink402[] =>
-  normalizeProofLinks402(d.proofLinks
-    ?? (d.proof && typeof d.proof === "object" ? (d.proof as Record<string, unknown>).links402 : undefined),
-    proofLinkTruth402r25(d));
-export type OrderDoc = { id: string; title: string; withName: string; status: string; amount: number; creatorUid: string; proofLink: string; proofLinks?: ProofLink402[]; deadlineDate314?: string; creatorUsername: string; rights?: RightsMap; rightsFrozenAt?: string; proof?: ProofState; deliveryDate?: string; ratePerMillion?: number; countedViews?: number; campaignId?: string; applicationId?: string; amountCents?: number; revisionsIncluded: number; revisions: RevisionRequest[]; extensions: ExtensionRequest[]; campaignTitle?: string; adminNote?: string; adminFlag?: string; viewLedger308?: { date: string; views: number; note: string }[]; cancelRequestStatus?: string; capCents309?: number; paidCents311?: number; lastPayoutId311?: string; brand311?: string; platform311?: string; createdAt?: string; proofVersions324?: ProofVersion324[]; expectedViews338?: number; logoLink338?: string; recount341?: { status: string; note: string; at: string }; recountHistory385?: { status: string; note: string; at: string; prevStatus: string; prevAmountCents386?: number; newAmountCents386?: number; registry387?: string; prevViews402r19?: number; newViews402r19?: number }[]; revisionHistory387?: { note: string; at: string; prevStatus: string; amountCents: number }[]; proofApprovedAt308?: string; proofSubmittedAt402?: string; amountKnown402r25?: boolean }; // i324 (0.2) version history; i338 (1.3) expected-views snapshot + logo thumbnail
+export type OrderDoc = { id: string; title: string; withName: string; status: string; amount: number; creatorUid: string; proofLink: string; creatorUsername: string; rights?: RightsMap; rightsFrozenAt?: string; proof?: ProofState; deliveryDate?: string; ratePerMillion?: number; countedViews?: number; campaignId?: string; applicationId?: string; amountCents?: number; revisionsIncluded: number; revisions: RevisionRequest[]; extensions: ExtensionRequest[]; campaignTitle?: string; adminNote?: string; adminFlag?: string; viewLedger308?: { date: string; views: number; note: string }[]; cancelRequestStatus?: string; capCents309?: number; paidCents311?: number; lastPayoutId311?: string; brand311?: string; platform311?: string; createdAt?: string; proofVersions324?: ProofVersion324[]; expectedViews338?: number; logoLink338?: string; recount341?: { status: string; note: string; at: string }; recountHistory385?: { status: string; note: string; at: string; prevStatus: string; prevAmountCents386?: number; newAmountCents386?: number; registry387?: string; prevViews402r19?: number; newViews402r19?: number }[]; revisionHistory387?: { note: string; at: string; prevStatus: string; amountCents: number }[]; proofApprovedAt308?: string; proofSubmittedAt402?: string; amountKnown402r25?: boolean }; // i324 (0.2) version history; i338 (1.3) expected-views snapshot + logo thumbnail
 // i319 (0.8) adminNote/adminFlag are admin-only surface: promoter-facing
 // reads never carry them in the mapped object (internal notes now live in
 // the admin-only adminNotes collection; legacy order.adminNote values are
@@ -889,7 +859,7 @@ export type OrderDoc = { id: string; title: string; withName: string; status: st
 // i391 admin never sees a fake demo state for a missing-status order
 function mapOrder(id: string, d: Record<string, unknown>, admin319 = false): OrderDoc {
   const s = (k: string, fb = "") => (typeof d[k] === "string" ? (d[k] as string) : fb);
-  return { id, title: s("packageName", s("title", "Logo promotion order")), withName: s("creatorName", "Creator"), status: s("status") || (admin319 ? "unknown (no status)" : "demo-pending-payment"), amount: Number.isInteger(d.amountCents) ? Number(d.amountCents) / 100 : typeof d.amount === "number" ? d.amount : 0, amountCents: Number.isInteger(d.amountCents) ? Number(d.amountCents) : undefined, amountKnown402r25: moneyKnown402r25(d), applicationId: s("applicationId") || undefined, creatorUid: s("creatorUid"), proofLink: s("proofLink"), proofLinks: proofLinksOf402(d), deadlineDate314: s("deadlineDate314") || undefined, creatorUsername: s("creatorUsername"), rights: d.rights ? normalizeRights(d.rights) : undefined, rightsFrozenAt: s("rightsFrozenAt"), proof: (d.proof as ProofState) || undefined, deliveryDate: s("deliveryDate") || undefined, ratePerMillion: typeof d.ratePerMillion === "number" && Number.isFinite(d.ratePerMillion) && d.ratePerMillion > 0 ? d.ratePerMillion
+  return { id, title: s("packageName", s("title", "Logo promotion order")), withName: s("creatorName", "Creator"), status: s("status") || (admin319 ? "unknown (no status)" : "demo-pending-payment"), amount: Number.isInteger(d.amountCents) ? Number(d.amountCents) / 100 : typeof d.amount === "number" ? d.amount : 0, amountCents: Number.isInteger(d.amountCents) ? Number(d.amountCents) : undefined, amountKnown402r25: moneyKnown402r25(d), applicationId: s("applicationId") || undefined, creatorUid: s("creatorUid"), proofLink: s("proofLink"), creatorUsername: s("creatorUsername"), rights: d.rights ? normalizeRights(d.rights) : undefined, rightsFrozenAt: s("rightsFrozenAt"), proof: (d.proof as ProofState) || undefined, deliveryDate: s("deliveryDate") || undefined, ratePerMillion: typeof d.ratePerMillion === "number" && Number.isFinite(d.ratePerMillion) && d.ratePerMillion > 0 ? d.ratePerMillion
       : Number.isInteger(d.ratePerMillionCents239) && Number(d.ratePerMillionCents239) > 0 ? Number(d.ratePerMillionCents239) / 100 : undefined, // i308 order stores cents239
       countedViews: typeof d.countedViews === "number" && Number.isFinite(d.countedViews) ? Math.max(0, d.countedViews) : undefined, campaignId: s("campaignId") || undefined, revisionsIncluded: normaliseRevisionsIncluded(d.revisionsIncluded), revisions: normaliseRevisions(d.revisionRequests), extensions: normaliseExtensions(d.extensionRequests), campaignTitle: s("campaignTitle") || undefined,
     adminNote: admin319 ? s("adminNote") || undefined : undefined,
@@ -949,29 +919,15 @@ export async function fetchOrder(id: string): Promise<OrderDoc | null> {
 export async function updateOrder(id: string, patch: Record<string, unknown>) {
   // i226 promoter-scoped transitions only: proof/revision/dispute/requests.
   // Amount, counted views, approval and paid state are admin/ops-only.
-  const allowed = new Set(["status","proofLink","proofLinks","proof","disputeId","extensionRequests","revisionRequests","cancelRequestedAt","cancelRequestStatus","rights","rightsFrozenAt"]);
+  const allowed = new Set(["status","proofLink","proof","disputeId","extensionRequests","revisionRequests","cancelRequestedAt","cancelRequestStatus","rights","rightsFrozenAt"]);
   const clean: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(patch)) if (allowed.has(k)) clean[k] = v;
   if ("status" in clean && !["Proof submitted","proof_submitted","Dispute open"].includes(String(clean.status))) // i371 Revision requested is admin-only, never a promoter freeze escape
     throw new Error("order-status-not-promoter-settable");
   if (!Object.keys(clean).length) throw new Error("order-patch-not-allowed");
-  // i402 multi-link: 1-20 canonical, deduped platform:id; promoter
-  // never sets countedViews (admin-only) — stripped here.
-  let nextLinks402: ProofLink402[] | null = null;
-  if ("proofLinks" in clean) {
-    if (!Array.isArray(clean.proofLinks) || !clean.proofLinks.length
-        || clean.proofLinks.length > PROOF_LINKS_MAX402)
-      throw new Error("proof-links-count402");
-    nextLinks402 = normalizeProofLinks402(clean.proofLinks);
-    if (nextLinks402.length !== clean.proofLinks.length)
-      throw new Error("proof-links-invalid402"); // unparseable or duplicate link
-    clean.proofLinks = nextLinks402;
-    if (!clean.proofLink) clean.proofLink = nextLinks402[0].url;
-  }
   const { auth, db } = await import("@/lib/firebase"); // i324 version author = signed-in uid
   const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
-  let appendOnlyOuter402 = false;
-  const runTx402 = () => timeout(runTransaction(db, async (tx) => { // i311 proof/rights lock store-side, fresh status
+  await timeout(runTransaction(db, async (tx) => { // i311 proof/rights lock store-side, fresh status
     const snap = await tx.get(doc(db, "orders", id));
     if (!snap.exists()) throw new Error("order-not-found");
     const cur311 = String(snap.data().status || "").trim().toLowerCase().replace(/[_-]+/g, " ");
@@ -985,18 +941,10 @@ export async function updateOrder(id: string, patch: Record<string, unknown>) {
     // i324 (0.2) proof freeze: approved/pending-payment/paid/completed
     // AND dispute-open are frozen for the promoter (proofFrozen324);
     // only opening a dispute (status+disputeId) stays allowed.
-    const submitted402 = ["proof submitted", "submitted", "under review"].includes(cur311);
-    const existingLinks402 = proofLinksOf402(snap.data());
-    // i402 append-only while under review: existing links can never be
-    // removed/swapped, new links may be added until campaign deadline.
-    const appendOnly402 = submitted402 && !!nextLinks402
-      && existingLinks402.every((l) => nextLinks402!.some((n) => n.platform === l.platform && n.id === l.id))
-      && !("proof" in clean) && !("rights" in clean);
-    appendOnlyOuter402 = appendOnly402;
-    if (appendOnly402) delete clean.proofLink; // i402 first link unchanged
     const locked311 = proofFrozen324(cur311)
-      || (submitted402 && ["proofLink", "proof", "proofLinks"].some((k) => k in clean) && !appendOnly402); // i371 under-review proof cannot be swapped, no status escape
-    const proofTouch311 = ["proofLink", "proofLinks", "proof", "rights", "rightsFrozenAt"].some((k) => k in clean)
+      || (["proof submitted", "submitted", "under review"].includes(cur311)
+          && ["proofLink", "proof"].some((k) => k in clean)); // i371 under-review proof cannot be swapped, no status escape
+    const proofTouch311 = ["proofLink", "proof", "rights", "rightsFrozenAt"].some((k) => k in clean)
       || ("status" in clean && String(clean.status) !== "Dispute open"); // i311 pass2: no status escape from locked states
     if (locked311 && proofTouch311) throw new Error("order-proof-locked311"); // i324 frozen proof, friendly bn/en in UI
     // i402m deny-by-default: proof may change ONLY from a canonical
@@ -1005,18 +953,8 @@ export async function updateOrder(id: string, patch: Record<string, unknown>) {
     const openProof402 = ["selected", "revision requested", "revision",
       "in progress", "waiting proof", "awaiting proof", "pending proof"]
       .includes(cur311.replace(/\s+/g, " "));
-    if (proofTouch311 && !openProof402 && !appendOnly402)
+    if (proofTouch311 && !openProof402)
       throw new Error("order-proof-locked311");
-    // i402 links until campaign deadline (snapshot, else campaign doc).
-    if (nextLinks402 && nextLinks402.length > existingLinks402.length) {
-      let dl402 = String(snap.data().deadlineDate314 || "").slice(0, 10);
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(dl402) && typeof snap.data().campaignId === "string" && snap.data().campaignId) {
-        const campSnap402 = await tx.get(doc(db, "campaigns", String(snap.data().campaignId)));
-        if (campSnap402.exists()) dl402 = String(campSnap402.data().deadlineDate || "").slice(0, 10);
-      }
-      if (/^\d{4}-\d{2}-\d{2}$/.test(dl402) && todayDhaka314() > dl402)
-        throw new Error("proof-deadline-passed402");
-    }
     // i324 (0.2) every proof submission appends a version (link,
     // screenshot, at, by) in the SAME transaction — history can never
     // be silently swapped; identical resubmit adds no duplicate.
@@ -1035,16 +973,10 @@ export async function updateOrder(id: string, patch: Record<string, unknown>) {
     // (stale pack link must never override the submitted post), and
     // stamp proofSubmittedAt for honest queue age.
     const sync402: Record<string, unknown> = {};
-    if (nextLinks402) { // keep admin-counted views on links that stay
-      nextLinks402 = nextLinks402.map((l) => ({ ...l,
-        countedViews: existingLinks402.find((e) => e.platform === l.platform && e.id === l.id)?.countedViews || 0 }));
-      clean.proofLinks = nextLinks402;
-    }
     if (typeof clean.proofLink === "string" && clean.proofLink) {
       const prev402 = (snap.data().proof && typeof snap.data().proof === "object")
         ? snap.data().proof as Record<string, unknown> : {};
-      if (!appendOnly402) sync402.proof = { ...prev402, ...(proofPatch324 || {}), liveLink: clean.proofLink,
-        ...(nextLinks402 ? { links402: nextLinks402 } : {}) };
+      sync402.proof = { ...prev402, ...(proofPatch324 || {}), liveLink: clean.proofLink };
     } else if (proofPatch324 && String(proofPatch324.liveLink || "").trim()) {
       // i402r25 liveLink-only submit: stamp the ONE truth field too,
       // so no surface ever reads a different post than the registry.
@@ -1056,16 +988,8 @@ export async function updateOrder(id: string, patch: Record<string, unknown>) {
       ...(versions324 ? { proofVersions324: versions324 } : {}),
       updatedAt: serverTimestamp() });
   }), 8000);
-  try { await runTx402(); }
-  catch (e402) { // deployed rules may predate top-level proofLinks:
-    // proof.links402 in the allowed proof map carries the same list.
-    const code402 = String((e402 as { code?: string })?.code || (e402 as Error)?.message || "");
-    if (!/permission-denied|PERMISSION_DENIED/.test(code402) || !("proofLinks" in clean)
-        || appendOnlyOuter402) throw e402; // append needs new rules, never silently drop links
-    delete clean.proofLinks;
-    await runTx402();
-  }
 }
+
 export type PendingUser = { uid: string; name: string; username: string; category: string; location: string; status: string; createdAt?: string; appeal314?: string };
 function mapPending329(id: string, d: Record<string, unknown>): PendingUser {
   // i384 appeal is stored as {reason, at} (requestVerificationAppeal);
@@ -1237,9 +1161,9 @@ export async function setCampaignStatus(id: string, status: string) {
 // disputes, payout requests. All reads fall back to [] (labelled demo in UI);
 // writes throw so UI can show honest sync-failed states. Rules NOT deployed yet.
 export type NotifDoc = { id: string; icon: string; text: string; href: string; read: boolean; when: string; at402?: number };
-// i402 notification ordering: query has no orderBy (legacy docs
-// without createdAt would vanish), so sort client-side newest
-// first; unread before read at equal time; undated last.
+// i402 notification ordering: sort client-side newest first
+// (fetch order is server-side since i402r28); unread before read
+// at equal time; undated legacy docs last.
 export function notifTime402(v: unknown): number {
   const d = v as { toDate?: () => Date; seconds?: number } | string | number | null;
   if (!d) return 0;
@@ -1260,23 +1184,60 @@ function mapNotif402(id: string, d: Record<string, unknown>) {
     href: safeInternalHref311(d.href), read: d.read === true, at402,
     when: at402 ? new Date(at402).toLocaleDateString("en-GB") : "" };
 }
-export async function fetchNotifications(uid: string): Promise<NotifDoc[]> {
+// i402r28 R36: the fetch was unordered limit(100) + client sort —
+// past 100 notifications Firestore returned an ARBITRARY 100, so the
+// newest payout notice could never appear and the unread badge lied.
+// Now: orderBy createdAt desc (composite index ownerUid+createdAt in
+// firestore.indexes.json — publish needed) with the i385 legacy
+// merge (docs without createdAt are invisible to orderBy) and an
+// unordered fallback until the index is live, so nothing regresses
+// pre-publish. Truncated = a 101st doc exists in either read.
+async function fetchNotifs402r28(uid: string):
+  Promise<{ items: NotifDoc[]; truncated: boolean }> {
+  const { db } = await import("@/lib/firebase");
+  const fs = await import("firebase/firestore");
+  const col402r28 = fs.collection(db, "notifications");
+  const rows402r28 = (docs: { id: string;
+    data: () => Record<string, unknown> }[]) =>
+    docs.map((x) => mapNotif402(x.id, x.data()));
   try {
-    const { db } = await import("@/lib/firebase");
-    const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
-    const snap = await timeout(getDocs(query(collection(db, "notifications"), where("ownerUid", "==", uid), limit(100))));
-    return sortNotifs402(snap.docs.map((x) => mapNotif402(x.id, x.data()))); // i402 newest first
-  } catch { return []; }
+    const snap = await timeout(fs.getDocs(fs.query(col402r28,
+      fs.where("ownerUid", "==", uid), fs.orderBy("createdAt", "desc"),
+      fs.limit(101)))); // i402r28 newest 100 + sentinel, server-side
+    const ordered402r28 = rows402r28(snap.docs as never);
+    if (ordered402r28.length > 100)
+      return { items: sortNotifs402(ordered402r28.slice(0, 100)),
+        truncated: true };
+    try { // i402r28 legacy no-createdAt docs never vanish (i385 merge)
+      const extra402r28 = await timeout(fs.getDocs(fs.query(col402r28,
+        fs.where("ownerUid", "==", uid), fs.limit(101))));
+      const seen402r28 = new Set(ordered402r28.map((x) => x.id));
+      const merged402r28 = [...ordered402r28,
+        ...rows402r28(extra402r28.docs as never)
+          .filter((x) => !seen402r28.has(x.id))];
+      return { items: sortNotifs402(merged402r28).slice(0, 100),
+        truncated: merged402r28.length > 100 };
+    } catch {
+      return { items: sortNotifs402(ordered402r28), truncated: false };
+    }
+  } catch { // index not published yet: old unordered read, no worse
+    const snap = await timeout(fs.getDocs(fs.query(col402r28,
+      fs.where("ownerUid", "==", uid), fs.limit(101))));
+    return { items: sortNotifs402(rows402r28(snap.docs as never)
+        .slice(0, 100)),
+      truncated: snap.docs.length > 100 };
+  }
+}
+export async function fetchNotifications(uid: string): Promise<NotifDoc[]> {
+  try { return (await fetchNotifs402r28(uid)).items; }
+  catch { return []; }
 }
 // i238 query failure is not empty: callers can show error + retry.
 export async function fetchNotifications238(uid: string): Promise<{ items: NotifDoc[]; ok: boolean; truncated: boolean }> {
   try {
-    const { db } = await import("@/lib/firebase");
-    const { collection, getDocs, query, where, limit } = await import("firebase/firestore");
-    const snap = await timeout(getDocs(query(collection(db, "notifications"), where("ownerUid", "==", uid), limit(101))));
-    const items = sortNotifs402(snap.docs.slice(0, 100)
-      .map((x) => mapNotif402(x.id, x.data()))); // i402 newest first
-    return { items, ok: true, truncated: snap.docs.length > 100 };
+    const r402r28 = await fetchNotifs402r28(uid);
+    return { items: r402r28.items, ok: true,
+      truncated: r402r28.truncated };
   } catch { return { items: [], ok: false, truncated: false }; }
 }
 export async function markNotificationRead(id: string) {
@@ -1742,11 +1703,19 @@ export function validateReceipt322(r: ReceiptInput322, ctx: { method: string; ac
   if (r.nameMatch !== true) errs.push("receipt-namematch322");
   // i376 BDT must match USD x FX within 1% (min ৳1 slack) when enforced
   // (store, unless the owner recorded an audited override reason).
-  if (ctx.enforceFx376 && Number.isInteger(r.bdtPaisa) && r.bdtPaisa > 0
+  // i402r28 R97: the override is capped at 5% HARD — rules carried a
+  // ±50% band, so a stale/buggy client could record BDT 50% off the
+  // USD x FX truth. Client + rules now share the same ±5% ceiling
+  // (min ৳1 slack); 1-5% stays overridable with an audited reason
+  // (fees/spread), beyond 5% the BDT or FX figure itself is wrong.
+  if (Number.isInteger(r.bdtPaisa) && r.bdtPaisa > 0
       && Number.isFinite(r.fxRate) && r.fxRate > 0
       && Number.isInteger(r.usdCents) && r.usdCents > 0) {
     const expected376 = Math.round(r.usdCents * r.fxRate);
-    if (Math.abs(r.bdtPaisa - expected376) > Math.max(100, expected376 * 0.01))
+    if (Math.abs(r.bdtPaisa - expected376) > Math.max(100, expected376 * 0.05))
+      errs.push("receipt-fx-hard402r28");
+    else if (ctx.enforceFx376
+        && Math.abs(r.bdtPaisa - expected376) > Math.max(100, expected376 * 0.01))
       errs.push("receipt-fx-mismatch376");
   }
   const tail = accountTail376(ctx.account);
@@ -1857,18 +1826,13 @@ export function canonicalProofUrl338(raw: unknown): string {
 }
 // orderId -> other orderIds sharing its canonical proof link (loaded set).
 export function duplicateProof338(
-  orders: { id: string; proofLink?: string; liveLink?: string; proofLinks?: ProofLink402[] }[]):
+  orders: { id: string; proofLink?: string; liveLink?: string }[]):
   Map<string, string[]> {
   const byCanon338 = new Map<string, string[]>();
   for (const o of orders) {
-    const urls402 = o.proofLinks?.length ? o.proofLinks.map((l) => l.url)
-      : [o.liveLink || o.proofLink || ""]; // i402 every submitted link dedupes
-    for (const u402 of urls402) {
-      const c = proofFingerprint378(u402); // i378 platform:id variants group together
-      if (!c) continue;
-      const ids402 = byCanon338.get(c) || [];
-      if (!ids402.includes(o.id)) byCanon338.set(c, [...ids402, o.id]);
-    }
+    const c = proofFingerprint378(o.liveLink || o.proofLink || ""); // i378 platform:id variants group together
+    if (!c) continue;
+    byCanon338.set(c, [...(byCanon338.get(c) || []), o.id]);
   }
   const out338 = new Map<string, string[]>();
   for (const ids of byCanon338.values())
@@ -5043,6 +5007,50 @@ export function validateFundedRecord334(r: { amountCents: number;
   if (reference.length > 120) errs.push("funded-reference334");
   return [...new Set(errs)];
 }
+// i402r28 R23 duplicate funding reference: the same Binance/bKash
+// TxID pasted into two campaigns recorded the same brand money
+// twice and the coverage board lied green — nothing scanned other
+// campaigns. Reference identity is alphanumeric-uppercase (spaces,
+// hyphens, case never make a second receipt). A reference CLAIMS
+// money on a campaign only while its instalments net positive, so
+// clearing/moving a record (net $0) frees the TxID legitimately.
+export const fundingRefNorm402r28 = (ref: unknown): string =>
+  String(ref || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+export function fundingRefNet402r28(
+  instalments: { amountCents: number; reference: string }[],
+  refNorm402r28: string): number {
+  if (!refNorm402r28) return 0;
+  return instalments.reduce((sum402r28, x402r28) =>
+    fundingRefNorm402r28(x402r28.reference) === refNorm402r28
+      ? sum402r28 + (Number.isInteger(x402r28.amountCents)
+          ? x402r28.amountCents : 0) : sum402r28, 0);
+}
+export function fundingRefDup402r28(
+  docs402r28: { campaignId: string;
+    instalments: { amountCents: number; reference: string }[] }[],
+  ownCampaignId402r28: string, reference402r28: string):
+  { campaignId: string; netCents: number } | null {
+  const norm402r28 = fundingRefNorm402r28(reference402r28);
+  if (norm402r28.length < 4) return null; // too short to be a TxID
+  for (const d402r28 of docs402r28) {
+    if (d402r28.campaignId === ownCampaignId402r28) continue;
+    const net402r28 = fundingRefNet402r28(d402r28.instalments, norm402r28);
+    if (net402r28 > 0)
+      return { campaignId: d402r28.campaignId, netCents: net402r28 };
+  }
+  return null;
+}
+// i402r28 R23 reference required on traceable rails when NEW money
+// is recorded (delta > 0): "$7,000, method: Binance, ref: —" was a
+// valid funded record, unprovable months later. Corrections down
+// and metadata notes keep the blank-reference path (form inherits
+// method, not reference), so only the delta decides.
+export function fundingRefRequired402r28(method: string,
+  reference: string, deltaCents: number): boolean {
+  return deltaCents > 0
+    && /binance|bkash|nagad/i.test(String(method || ""))
+    && fundingRefNorm402r28(reference).length < 4;
+}
 // i377 append-only funding instalments: the record total is the SUM of
 // instalments377; top-level amountCents stays that sum so aggregates /
 // liability / funded truth are unchanged. The admin form still edits
@@ -5940,6 +5948,39 @@ export async function saveCampaignFunding334(adminUid: string, campaignId: strin
       + `|${rec.amountCents}`); // i402r9 caller arithmetic, never stored
   const { db } = await import("@/lib/firebase");
   const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  // i402r28 R23 cross-campaign reference scan BEFORE the tx (web tx
+  // cannot query): new money under a TxID that already nets positive
+  // on ANOTHER campaign is the same receipt counted twice — block
+  // with both amounts named. Scan failure/truncation fails closed:
+  // unverified brand money is never recorded. (Two tabs racing the
+  // same TxID into two campaigns in the same second remains a
+  // residual — a registry doc would need rules + backfill; the
+  // paste-error this catches is the real-world path.)
+  const deltaHint402r28 = opts402r9 ? opts402r9.addCents402r9
+    : rec.amountCents;
+  if (fundingRefRequired402r28(rec.method, rec.reference,
+      opts402r9 ? opts402r9.addCents402r9 : 0))
+    throw new Error("funded-reference-required402r28");
+  if (deltaHint402r28 > 0
+      && fundingRefNorm402r28(rec.reference).length >= 4) {
+    const fs402r28 = await import("firebase/firestore");
+    let fundDocs402r28;
+    try {
+      fundDocs402r28 = await timeout(fs402r28.getDocs(fs402r28.query(
+        fs402r28.collection(db, "campaignFunding"), fs402r28.limit(501))));
+    } catch { throw new Error("funding-ref-check-failed402r28"); }
+    if (fundDocs402r28.size > 500)
+      throw new Error("funding-ref-check-failed402r28");
+    const dup402r28 = fundingRefDup402r28(
+      fundDocs402r28.docs.map((d402r28) => ({
+        campaignId: d402r28.id,
+        instalments: mapFundingInstalments377(
+          d402r28.data().instalments377, d402r28.data()) })),
+      campaignId, rec.reference);
+    if (dup402r28)
+      throw new Error(`funding-ref-duplicate402r28|${dup402r28.campaignId}`
+        + `|${dup402r28.netCents}|${deltaHint402r28}`);
+  }
   let out = { state: "unfunded" as FundedState334, recordedCents: 0, flipped: false };
   try {
     await timeout(runTransaction(db, async (tx) => {
@@ -5989,6 +6030,24 @@ export async function saveCampaignFunding334(adminUid: string, campaignId: strin
           throw new Error("funding-stale-total402r9|"
             + `${opts402r9.expectedTotalCents402r9}|${freshTotal402r9}`
             + `|${opts402r9.addCents402r9}`);
+      }
+      // i402r28 R23 exact-delta guards in-tx (own doc is race-free):
+      // new money on a traceable rail needs its TxID, and the same
+      // TxID already netting positive HERE cannot add money again —
+      // that is one receipt counted twice. Correct-total with an
+      // audited reason is the legitimate same-receipt adjustment.
+      const delta402r28 = rec.amountCents
+        - fundingInstalmentsTotal377(existing377);
+      if (fundingRefRequired402r28(rec.method, rec.reference, delta402r28))
+        throw new Error("funded-reference-required402r28");
+      if (delta402r28 > 0
+          && fundingRefNorm402r28(rec.reference).length >= 4
+          && !opts402r9?.correctionReason402r19) {
+        const ownNet402r28 = fundingRefNet402r28(existing377,
+          fundingRefNorm402r28(rec.reference));
+        if (ownNet402r28 > 0)
+          throw new Error(`funding-ref-duplicate402r28|${campaignId}`
+            + `|${ownNet402r28}|${delta402r28}`);
       }
       const plan377 = planFundingSave377(existing377, rec, todayDhaka314());
       // i378 funding docs are never deleted (rules deny): a legacy
@@ -8269,8 +8328,7 @@ export async function fetchAdminExpectedViews338(applicationIds: string[]):
 // is integer cents, capped by caller at budget/creatorsNeeded. Ledger
 // entry appended every time; correction allowed only before paid.
 export async function setCountedViews308(order: OrderDoc, views: number, amountCents: number, note: string, approve: boolean, capCents309 = 0, overrideCap311 = false, dupOverrideReason377 = "", rateOverrideReason402r14 = "",
-    opts402r25?: { proofLinkViews402?: number[]; // i402 per-link counted, sum = views
-      authorOverrideReason402r25?: string;
+    opts402r25?: { authorOverrideReason402r25?: string;
       placementOverrideReason402r25?: string;
       attestation402r25?: string;
       expectedPrev402r25?: { amountCents: number; countedViews: number;
@@ -8349,15 +8407,12 @@ export async function setCountedViews308(order: OrderDoc, views: number, amountC
         && typeof userSnap402r25.data().socials === "object"
         ? Object.values(userSnap402r25.data().socials as Record<string, unknown>)
             .map((v) => String(v || "")) : [];
-      const verdicts402 = proofLinksOf402(d).map((l) => proofAuthorVerdict402r25(
-        l.url,
+      const verdict402r25 = proofAuthorVerdict402r25(
+        proofLinkTruth402r25(d),
         [appSnap402r25?.exists()
           ? String(appSnap402r25.data().platformLink || "") : "",
           ...socials402r25],
-        String(d.platform311 || ""))); // i402 every link author-checked
-      const verdict402r25 = verdicts402.find((v) => v.state === "mismatch")
-        || verdicts402.find((v) => v.state === "unknown")
-        || verdicts402[0] || proofAuthorVerdict402r25("", [], "");
+        String(d.platform311 || ""));
       if (verdict402r25.state === "mismatch"
           && String(opts402r25?.authorOverrideReason402r25 || "").trim().length < 3)
         throw new Error(`proof-author-mismatch402r25|${verdict402r25.proofChannel}|${verdict402r25.channels.join(",")}|${verdict402r25.reason}|${amountCents}`);
@@ -8382,24 +8437,13 @@ export async function setCountedViews308(order: OrderDoc, views: number, amountC
       throw new Error("proof-not-submitted309"); // approve only real submitted proof (or correction)
     // i377 approve releases money: canonical proof link must register
     // durably in this tx (duplicate across ALL orders, not just loaded).
-    const links402w = proofLinksOf402(d);
     const canonical377 = approve ? proofCanonicalOf377(d) : "";
     const fingerprint378 = approve ? proofFingerprintOf378(d) : "";
-    if (approve && (!canonical377 || !fingerprint378 || !links402w.length))
+    if (approve && (!canonical377 || !fingerprint378))
       throw new Error("proof-link-required377");
-    // i402 per-link counted views must sum to the total counted views.
-    const perLink402 = opts402r25?.proofLinkViews402;
-    if (perLink402 !== undefined) {
-      if (!Array.isArray(perLink402) || perLink402.length !== links402w.length
-          || perLink402.some((v) => !Number.isInteger(v) || v < 0)
-          || perLink402.reduce((a, b) => a + b, 0) !== views)
-        throw new Error("proof-link-views402");
-    }
-    const regSnaps402 = approve
-      ? await Promise.all(links402w.map((l) => readProofRegistry377(
-          tx as never, db, doc as never,
-          canonicalProofUrl338(l.url), proofFingerprint378(l.url)))) : [];
-    const regSnap377 = regSnaps402[0] || null;
+    const regSnap377 = approve
+      ? await readProofRegistry377(tx as never, db, doc as never,
+          canonical377, fingerprint378) : null;
     const prevViews338 = typeof d.countedViews === "number" && Number.isFinite(d.countedViews)
       ? d.countedViews : 0;
     if (views < prevViews338) throw new Error("views-decreased338"); // i338 (1.3) counted views monotonic — lower the amount instead, never rewrite counted history
@@ -8477,19 +8521,14 @@ export async function setCountedViews308(order: OrderDoc, views: number, amountC
     // internal, so new entries carry no note text (legacy entries stand).
     const ledger = [...prevLedger,
       { date: new Date().toISOString().slice(0, 10), views, note: "" }].slice(-50);
-    if (approve) links402w.forEach((l, i402) => applyProofRegistry377(
-      tx as never, db, doc as never, serverTimestamp, regSnaps402[i402],
-      { orderId: order.id, creatorUid: String(d.creatorUid || ""),
-        campaignId: String(d.campaignId || ""), amountCents,
-        views: perLink402 ? perLink402[i402] : (i402 === 0 ? views : 0),
-        canonical: canonicalProofUrl338(l.url),
-        fingerprint: proofFingerprint378(l.url),
-        overrideReason: dupOverrideReason377,
-        actorUid: auth.currentUser?.uid || "admin" })); // i402 every link registered
+    if (approve) applyProofRegistry377(tx as never, db, doc as never,
+      serverTimestamp, regSnap377, { orderId: order.id,
+        creatorUid: String(d.creatorUid || ""), campaignId: String(d.campaignId || ""),
+        amountCents, views, canonical: canonical377,
+        fingerprint: fingerprint378, overrideReason: dupOverrideReason377,
+        actorUid: auth.currentUser?.uid || "admin" }); // i377 block/override/register
     tx.update(doc(db, "orders", order.id), {
       countedViews: views, viewLedger308: ledger,
-      ...(links402w.length ? { proofLinks: links402w.map((l, i402) => ({
-          ...l, countedViews: perLink402 ? perLink402[i402] : l.countedViews })) } : {}), // i402 per-link truth
       ...(approve ? { amountCents } : {}), // i402m views-only: amount untouched
       ...(derivedCap402 > 0 ? { capCents309: derivedCap402 }
         : overrideCap402r12 > 0 ? { capCents309: overrideCap402r12 } : {}), // snapshot derived/typed-override cap i402r12
