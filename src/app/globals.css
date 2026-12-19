@@ -8208,3 +8208,11 @@ html[data-theme="dark"] .camp404-heart{background:#2a2145;color:#c4b5fd;border-c
  .tab328-ailabel{height:13px!important}
  .tab339-wordmark{height:13px!important}
 }
+
+/* i402 center-hit402: 68px center hit pseudo stole ~2.8px from
+   MyWork/Payment inner edges at 320px (tab=62.4px). Cap hit
+   width to the center tab itself at every width/orientation/
+   safe-area; 56px circle + label stay fully clickable. */
+@media(max-width:900px){
+ .tab328-ai::before{width:min(68px,100%)!important}
+}
