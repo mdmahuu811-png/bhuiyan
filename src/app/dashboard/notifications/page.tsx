@@ -103,22 +103,30 @@ export default function P() {
     // delete the same-payload device copy, or it resurfaces next load.
     // Snapshot first so a failed remote delete restores both copies.
     const localKey402 = uid402 ? `bhuiyan-saved-searches:${uid402}` : "bhuiyan-saved-searches";
-    let localSnapshot402: string | null = null;
+    let localSnapshot402: string | null = null; let localOk402 = true;
     try {
       localSnapshot402 = localStorage.getItem(localKey402);
       if (target402) {
         const kept402 = parseDevice402(localKey402).filter((d) => sig402(d) !== sig402(target402));
         localStorage.setItem(localKey402, JSON.stringify(kept402.map(({ id: _id402, ...rest402 }) => rest402)));
       }
-    } catch { /* device copy optional; remote delete still attempted */ }
+    } catch { localOk402 = false; /* i402 local write failed: abort before remote delete or device copy resurrects */ }
     const restore402 = () => {
-      try { if (localSnapshot402 === null) localStorage.removeItem(localKey402);
-        else localStorage.setItem(localKey402, localSnapshot402); } catch { /* best effort */ }
+      try { // i402 merge-restore: never overwrite a concurrent tab addition
+        const raw402 = localSnapshot402 ? JSON.parse(localSnapshot402) as unknown : [];
+        const snapRows402 = Array.isArray(raw402) ? raw402 : [];
+        const curRaw402 = (() => { try { const r = JSON.parse(localStorage.getItem(localKey402) || "[]") as unknown; return Array.isArray(r) ? r : []; } catch { return []; } })();
+        const sigRaw402 = (r: unknown) => { try { const o = r as Record<string, unknown>; return JSON.stringify([o.kind,o.q,o.cats,o.plats,o.locs,o.maxBudget,o.minFollowers,o.minViews]); } catch { return ""; } };
+        const out402 = [...curRaw402, ...snapRows402.filter((r) => !curRaw402.some((c) => sigRaw402(c) === sigRaw402(r)))];
+        if (!out402.length) localStorage.removeItem(localKey402);
+        else localStorage.setItem(localKey402, JSON.stringify(out402));
+      } catch { /* best effort */ }
       if (uidRef402.current !== forUid402) return;
       setAlerts((v) => v.some((a) => a.s.id === id) ? v : [...prev398.filter((a) => a.s.id === id), ...v]);
       setStatus394({msg:"Could not remove — restored. Please try again.",err:true});
     };
-    if (alertsLive && !id.startsWith("device-")) {
+    if (!localOk402) restore402();
+    else if (alertsLive && !id.startsWith("device-")) {
       try { await deleteSavedSearch(id); if (uidRef402.current === forUid402) setStatus394({msg:"Alert removed"}); }
       catch { restore402(); } // overnight-local restore only removed alert, never next account list
     } else if (target402) setStatus394({msg:"Alert removed"});
