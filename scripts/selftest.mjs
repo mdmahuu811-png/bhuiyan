@@ -6003,7 +6003,7 @@ ok("i373 sw static network-first mime guard v14 tap polish", R340("public/sw.js"
    && adm392.includes('fetchAdminPayoutsByIds392(missing392)')
    && st392.includes('fetchDocsByIds329("payoutRequests", ids, 500)'));
  ok('i392 proof-link host shown, unsafe screenshot not auto-loaded',
-   adm392.includes('<LinkHost392 url={o.proof?.liveLink')
+   adm392.includes('<LinkHost392 url={proofUrl338}') /* i402r25 one truth */
    && adm392.includes('imgTry402r19(o.proof.screenshotLink)') /* i402r19 warn guard inside imgTry */
    && adm392.includes('linkHost392(u).warn'));
  const src392 = st392.slice(st392.indexOf('// i392-pure-start'),
@@ -6501,7 +6501,7 @@ ok("i402r12 sw dirty-gate no unconditional skipWaiting telemetry capture rate au
  ok('i402r12 mark-failed claim guard client+rules+page session',
    updPay12.includes('claimSnap402r12')&&updPay12.includes('payout-claimed402')
    &&updPay12.includes('tx.delete(doc(db, "payoutClaims402", id))')
-   &&updPay12.includes('claimSession402: String(opts402.claimSession402)')
+   &&updPay12.includes('claimSnap402r12.data().session402') /* i402r25 stamp held generation */
    &&rl12.includes('mark-failed claim guard')
    &&rl12.includes("hasOnly(['status','updatedAt','claimSession402'])")
    &&adm12.split('claimSession402').length-1>=8
@@ -6944,6 +6944,31 @@ ok("i402r24 A5 confirm deadline followers dup + A6 lookup blocks select",
 ok("i402r24 triage application cap money + deadline surfaces",
   R340("src/lib/store.ts").includes("R71.1 triage surfaces waiting applications")
   && R340("src/lib/store.ts").includes("row.moneyCents = Math.floor(budget402r24 / slots402r24)"));
+
+ok("i402r25 P1 claim generation old confirm cannot release reopened sheet",
+  R340("src/lib/store.ts").includes("claim generation: session402")
+  && R340("src/lib/store.ts").includes("only the claim generation the owner")
+  && R340("src/app/dashboard/admin/page.tsx").includes("payClaimGen402r25")
+  && R340("src/app/dashboard/admin/page.tsx").includes("heldGen402r25"));
+ok("i402r25 proof author mismatch blocks approve typed override",
+  R340("src/lib/store.ts").includes("proofAuthorVerdict402r25")
+  && R340("src/lib/store.ts").includes("proof-author-mismatch402r25")
+  && R340("src/app/dashboard/admin/page.tsx").includes("withAuthorPlacement402r25"));
+ok("i402r25 checklist ticks recorded placement override",
+  R340("src/app/dashboard/admin/page.tsx").includes("allTicks402r25")
+  && R340("src/lib/store.ts").includes("verify402r25")
+  && R340("src/lib/store.ts").includes("proof-placement-override-required402r25"));
+ok("i402r25 proof link one truth proofLink wins",
+  R340("src/lib/store.ts").includes("proofLinkTruth402r25")
+  && R340("src/app/dashboard/admin/page.tsx").includes("one truth: submitted proofLink wins"));
+ok("i402r25 amount formula equality underpay needs override",
+  R340("src/lib/store.ts").includes("formula EQUALITY, not just a ceiling")
+  && R340("src/lib/store.ts").includes("capCents402r25"));
+ok("i402r25 unknown money not zero + stale CAS + kill/preflight gate",
+  R340("src/lib/store.ts").includes("moneyKnown402r25")
+  && R340("src/lib/store.ts").includes("order-stale402r25")
+  && R340("src/app/dashboard/admin/page.tsx").includes("kill-unknown402r25")
+  && R340("src/app/dashboard/admin/page.tsx").includes("preflight-unknown402r25"));
 ok("i402 initial auth callback B after A marker clears device state",
   R340("src/lib/auth.tsx").includes("initial callback: new tab/reload prevUid undefined")
   && R340("src/lib/auth.tsx").includes("departed402 !== u.uid) clearDeviceAccountState(departed402)"));
