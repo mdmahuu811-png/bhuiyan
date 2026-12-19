@@ -61,7 +61,7 @@ import {
   fetchAdminPayoutsByIds392, runMissingIds392, linkHost392,
   dryRunLegacyBackfill385, applyLegacyBackfill385, promoterMoney385,
   type BackfillReport385, // i385 R13
-  duplicateFlags341, promoter360Partial402r13, searchAdminById402, queueIntegrity402, capRecon402, dupScope402, type AdminIdHit402, fetchAdminMoney345, type AdminMoney345, exportAdminBackup343, reconcile343, reconCheck402r14, auditCsv368, SUPPORT_MACROS342, contactToTicket342, fetchPromoter360_341, setPromoterAdmin341, warnPromoter379, newOwnershipCode341, syncPayoutLedger353, setRecount341, type Promoter360_341, // i341 (1.5+1.6)
+  duplicateFlags341, applicationChannelDup402r24, promoter360Partial402r13, searchAdminById402, queueIntegrity402, capRecon402, dupScope402, type AdminIdHit402, fetchAdminMoney345, type AdminMoney345, exportAdminBackup343, reconcile343, reconCheck402r14, auditCsv368, SUPPORT_MACROS342, contactToTicket342, fetchPromoter360_341, setPromoterAdmin341, warnPromoter379, newOwnershipCode341, syncPayoutLedger353, setRecount341, type Promoter360_341, // i341 (1.5+1.6)
   type TriageRow339, type TriageKind339, type BulkAction339,
   type LiabilityBoard334,
   isWebviewUa329, adminUrlState329, mergeAdminPage329,
@@ -392,6 +392,7 @@ const ERR309: Record<string, string> = {
   "application-not-rejectable": "That application is no longer waiting (already decided). Refreshing…",
   "application-not-shortlistable": "That application is no longer waiting. Refreshing…",
   "application-not-selectable": "That application is no longer waiting. Refreshing…",
+  "selected-order-broken402r24": "⛔ This application says Selected but its order is missing/mismatched/cancelled — NOT done. Check Orders before telling the promoter. / Selected লেখা থাকলেও order নেই/মেলে না — Done নয়, Orders দেখুন।",
   "proof-not-submitted309": "Proof has not been submitted yet (or already decided).",
   "application-status-known402": "⛔ That application already has a known status — refresh, nothing changed. / Application-এর status জানা আছে — refresh করুন, কিছু বদলায়নি।",
   "application-has-order402": "⛔ That application already has an order — restoring to waiting could double-order. Nothing changed. / এই application-এর order আছে — waiting-এ ফেরালে double order হতে পারে।",
@@ -1207,6 +1208,8 @@ export default function P() {
   const [sel339, setSel339] = useState<Record<string, string[]>>({});
   const [p360_341, setP360_341] = useState<Record<string, Promoter360_341 | "loading" | "error">>({});
   const dupFlags341 = useMemo(() => duplicateFlags341(users), [users]); // i341 warn-only
+  const appChanDup402r24 = useMemo(() => // i402r24 A4 own channel link checked
+    applicationChannelDup402r24(apps, users), [apps, users]);
   const [p360Cap387, setP360Cap387] = useState<Record<string, number>>({});
   const [p360Show387, setP360Show387] = useState<Record<string, number>>({});
   const p360Seq402r8 = useRef<Record<string, number>>({}); // i402r8 360 race
@@ -3345,6 +3348,8 @@ export default function P() {
                   {a.status === "applied" && <> <AgeChip339 kind="application" createdAt={a.createdAt} /></>}
                   {u?.suspended && <span className="badge red">⛔ Suspended</span>}
                   <DupBadge402 uid={a.creatorUid} />
+                  {(appChanDup402r24.get(a.id) || []).map((f) =>
+                    <span key={f} className="badge amber">{f}</span>)}
                   {a.shortlisted308 && <span className="badge blue">⭐ shortlisted</span>}
                   {briefState311 === "changed" && <span className="badge amber"> ⚠️ terms changed since application</span>}
                   {briefState311 === "legacy" && <span className="badge gray"> brief version unknown (legacy)</span>}
@@ -3404,7 +3409,10 @@ export default function P() {
                     : <p className="adm308-muted">⛔ Order already exists for this application — restoring could double-order, so no restore button. / Order আছে — restore বন্ধ।</p>}
                 </div>}
               {a.status === "applied" && !a.statusMissing402 && (() => {
-                const selectBlock369: string | null = u?.suspended
+                const selectBlock369: string | null = lookupFail371.includes("applications")
+                  ? "⛔ Lookup failed — Select disabled until refresh (no blind decision). / Lookup ব্যর্থ — refresh না করে সিলেক্ট বন্ধ।"
+                  : !u ? "⏳ Promoter not loaded — Select disabled until known. Refresh. / Promoter লোড হয়নি — সিলেক্ট বন্ধ, refresh করুন।"
+                  : u?.suspended
                   ? "⛔ Suspended — Select disabled. / সাসপেন্ড করা — সিলেক্ট বন্ধ।"
                   : !camp311 ? "⏳ Campaign not loaded — Select disabled until known. / Campaign লোড হয়নি — সিলেক্ট বন্ধ।"
                   : camp311.status !== "live"
@@ -3424,6 +3432,23 @@ export default function P() {
                     title={selectBlock369 || undefined}
                     aria-disabled={!!selectBlock369} onClick={async () => {
                     const camp314 = campOf360(a.campaignId);
+                    // i402r24 A5+A3 confirm truth: deadline, followers,
+                    // channel, duplicate flags, kill-switch warning —
+                    // no blind yes/no decision.
+                    const dupLines402r24 = [...(dupFlags341.get(a.creatorUid) || []),
+                      ...(appChanDup402r24.get(a.id) || [])];
+                    const decideInfo402r24 = `\nDeadline ${camp314?.deadlineDate || "—"}`
+                      + ` · Followers ${u?.followers || "—"} (self-declared)`
+                      + ` · Verified ${u?.verified ? "✔" : "✖"}`
+                      + (a.platformLink ? `\nChannel: ${a.platformLink}` : "\nChannel: —")
+                      + (dupLines402r24.length
+                        ? `\n⚠️ Duplicate: ${dupLines402r24.join(", ")}`
+                        : "\nDuplicate: none in loaded records")
+                      + (!killLoaded374
+                        ? "\n⚠️ Kill switch state UNKNOWN — payouts may be paused."
+                        : kill324.payouts
+                          ? "\n⚠️ Kill switch: payouts PAUSED — selecting creates liability you cannot pay until reopened."
+                          : "");
                     // i334 warn + override with audited reason unless the
                     // recorded brand money fully funds the budget.
                     const truth334 = camp314 ? fundedTruth334({
@@ -3441,15 +3466,16 @@ export default function P() {
                         ? Math.floor((camp314.budgetCents ?? Math.round((camp314.budget || 0) * 100)) / camp314.creatorsNeeded!) : null;
                       const typed334 = await prompt397(
                         `⚠️ ${why334}\n${u?.name || a.creatorName || "Promoter"} — "${a.campaignTitle}"${cap376 !== null ? ` · cap/promoter ${money308(cap376)}` : ""}${camp314 ? ` · budget ${money308(camp314.budgetCents ?? Math.round((camp314.budget || 0) * 100))} · slots ${camp314.selected || 0}/${camp314.creatorsNeeded || 0} · rate ${money308(Math.round((camp314.ratePerMillion || 0) * 100))}/1M` : ""}\nSelecting creates a real payout liability.\n`
-                        + "Type the override reason to continue (audited) / Override-এর কারণ লিখুন (audit হবে):", "");
+                        + decideInfo402r24
+                        + "\nType the override reason to continue (audited) / Override-এর কারণ লিখুন (audit হবে):", "");
                       if (!typed334 || typed334.trim().length < 3) return;
                       unfundedReason334 = typed334.trim();
                     }
                     if (!unfundedReason334 && camp314 && !await confirm309(
-                      `Select ${u?.name || a.creatorName || "promoter"} for "${a.campaignTitle}"?\nBudget ${money308(camp314.budgetCents ?? Math.round((camp314.budget || 0) * 100))} · brand money recorded ${money308(truth334?.recordedCents || 0)} · slots ${camp314.selected || 0}/${camp314.creatorsNeeded || 0} · cap/promoter ${(camp314.creatorsNeeded || 0) > 0 ? money308(Math.floor((camp314.budgetCents ?? Math.round((camp314.budget || 0) * 100)) / camp314.creatorsNeeded!)) : "—"} · rate ${money308(Math.round((camp314.ratePerMillion || 0) * 100))}/1M\n/ সিলেক্ট করবেন?`)) return; // i376 funded select was one-tap, no amounts
-                    if (u && !u.verified && !await confirm309("This promoter is not verified yet. Select anyway?")) return;
+                      `Select ${u?.name || a.creatorName || "promoter"} for "${a.campaignTitle}"?\nBudget ${money308(camp314.budgetCents ?? Math.round((camp314.budget || 0) * 100))} · brand money recorded ${money308(truth334?.recordedCents || 0)} · slots ${camp314.selected || 0}/${camp314.creatorsNeeded || 0} · cap/promoter ${(camp314.creatorsNeeded || 0) > 0 ? money308(Math.floor((camp314.budgetCents ?? Math.round((camp314.budget || 0) * 100)) / camp314.creatorsNeeded!)) : "—"} · rate ${money308(Math.round((camp314.ratePerMillion || 0) * 100))}/1M${decideInfo402r24}\n/ সিলেক্ট করবেন?`)) return; // i376 funded select was one-tap, no amounts
+                    if (u && !u.verified && !await confirm309(`This promoter is not verified yet — ${u.name || a.creatorName || "Promoter"}, "${a.campaignTitle}".${decideInfo402r24}\nSelect anyway?`)) return;
                     const override311 = briefState311 === "changed";
-                    if (override311 && !await confirm309("Campaign terms changed since this promoter applied. Select them under the UPDATED terms?")) return;
+                    if (override311 && !await confirm309(`Campaign terms changed since this promoter applied — "${a.campaignTitle}".${decideInfo402r24}\nSelect them under the UPDATED terms?`)) return;
                     act("application.select" + (override311 ? ".brief-override" : "")
                       + (unfundedReason334 ? ".unfunded-override334" : ""), a.id,
                     async () => selectApplication239(user?.uid || "admin", a.id, // i402r13 orderId = notify event key

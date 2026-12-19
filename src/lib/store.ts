@@ -566,8 +566,26 @@ export async function selectApplication239(adminUid: string, applicationId: stri
     const appSnap = await tx.get(appRef);
     if (!appSnap.exists()) throw new Error("application-not-found");
     const app = appSnap.data();
-    if (appStatus387(app.status) === "selected" && typeof app.orderId === "string" && app.orderId) {
-      orderId = app.orderId; return; } // idempotent retry, real (-rN) order id i402r9
+    if (appStatus387(app.status) === "selected") {
+      // i402r24 A1: idempotent retry must VERIFY the linked order
+      // in-tx — selected+orderId alone returned Done even when the
+      // order was missing/mismatched/cancelled (false success, the
+      // promoter stranded with no usable order).
+      const linkedId402r24 = typeof app.orderId === "string"
+        ? app.orderId.trim() : "";
+      if (!linkedId402r24) throw new Error("selected-order-broken402r24");
+      const linkedSnap402r24 = await tx.get(doc(db, "orders", linkedId402r24));
+      const linked402r24 = linkedSnap402r24.exists()
+        ? linkedSnap402r24.data() : null;
+      if (!linked402r24
+          || String(linked402r24.applicationId || "") !== applicationId
+          || String(linked402r24.campaignId || "") !== String(app.campaignId || "")
+          || String(linked402r24.creatorUid || "") !== String(app.creatorUid || "")
+          || ["cancelled", "canceled", "rejected", "declined",
+            "expired", "withdrawn"].includes(
+            normStatus98(String(linked402r24.status || ""))))
+        throw new Error("selected-order-broken402r24");
+      orderId = linkedId402r24; return; } // verified idempotent retry
     if (appStatus387(app.status) !== "applied") throw new Error("application-not-selectable"); // i387 "Applied"/"pending" decidable
     const campRef = doc(db, "campaigns", String(app.campaignId || ""));
     const campSnap = await tx.get(campRef);
@@ -586,8 +604,18 @@ export async function selectApplication239(adminUid: string, applicationId: stri
     // in-tx, never the bare funded flag (a legacy/manual label with $0
     // recorded must not bypass the override at the store layer).
     const fundSnap376 = await tx.get(doc(db, "campaignFunding", String(app.campaignId || "")));
-    const fundRec376 = fundSnap376.exists() && Number.isInteger(fundSnap376.data().amountCents)
-      ? { amountCents: Number(fundSnap376.data().amountCents),
+    // i402r24 A2 one funded truth: UI total = instalments377 sum
+    // (attachFunding334); select read only top-level amountCents, so
+    // a drifted mirror said Funded in UI but blocked here (or the
+    // reverse bypass). Same derivation both places now.
+    const fundInst402r24 = fundSnap376.exists()
+      ? mapFundingInstalments377(fundSnap376.data().instalments377,
+          fundSnap376.data()) : [];
+    const fundRec376 = fundSnap376.exists()
+      ? { amountCents: fundInst402r24.length
+            ? fundingInstalmentsTotal377(fundInst402r24)
+            : (Number.isInteger(fundSnap376.data().amountCents)
+              ? Number(fundSnap376.data().amountCents) : 0),
           receivedDate: String(fundSnap376.data().receivedDate || ""),
           method: String(fundSnap376.data().method || ""),
           reference: String(fundSnap376.data().reference || "") } : null;
@@ -681,6 +709,14 @@ export async function selectApplication239(adminUid: string, applicationId: stri
     // applied before suspension; rules mirror this cross-doc check.
     if (userSnap314.exists() && userSnap314.data().suspended === true)
       throw new Error("promoter-suspended-select319");
+    // i402r24 A3 kill-switch preflight: deciding an existing
+    // application is never blocked by paused payouts/withdraws
+    // (owner can still select), but minting liability while money
+    // legs are paused must be visible in the audit, not silent.
+    const killSnap402r24 = await tx.get(doc(db, "siteConfig", "killSwitch324"));
+    const killNote402r24 = killPaused402(
+        killSnap402r24.exists() ? killSnap402r24.data() : null, "payouts")
+      ? " kill-payouts-paused402r24" : "";
     const promoterName314 = String(userSnap314.data()?.name || app.creatorName || "Promoter");
     const promoterUsername314 = String(userSnap314.data()?.username || "");
     tx.update(campRef, { selectedCount239: selected + 1, updatedAt: serverTimestamp() });
@@ -707,7 +743,8 @@ export async function selectApplication239(adminUid: string, applicationId: stri
       { actorUid: adminUid, actor: "admin", action: "application.select239", target: applicationId,
         detail: `order ${orderId} slot ${selected + 1}/${capacity}`
           + heal388.detail // i388 drift correction never silent
-          + (unfundedReason334 ? ` unfunded-override334: ${cutSafe384(unfundedReason334, 300)}` : ""),
+          + (unfundedReason334 ? ` unfunded-override334: ${cutSafe384(unfundedReason334, 300)}` : "")
+          + killNote402r24,
         createdAt: serverTimestamp() }); // i334 override reason audited in-tx
   }), 8000);
   return orderId;
@@ -5604,6 +5641,34 @@ export async function fetchAdminTriage339(): Promise<AdminTriage339> {
       }
     } catch { /* money stays unknown; the dispute row itself still shows */ }
   }
+  // i402r24 R71.1 triage surfaces waiting applications: they had
+  // moneyCents null + lowest weight, so real applications sank
+  // under $0 tickets. Attach cap/promoter (money at stake) and
+  // deadline from the campaign (<=8 reads); failure = unknown.
+  const appRows402r24 = rows.filter((r) => r.kind === "application");
+  if (appRows402r24.length) {
+    try {
+      const appDocs402r24 = await fetchDocsByIds329("applications",
+        appRows402r24.map((r) => r.id), 8);
+      const campIds402r24 = [...new Set([...appDocs402r24.values()]
+        .map((d) => String(d.campaignId || "")).filter(Boolean))];
+      const campDocs402r24 = await fetchDocsByIds329("campaigns",
+        campIds402r24, 8);
+      for (const row of appRows402r24) {
+        const camp402r24 = campDocs402r24.get(String(
+          appDocs402r24.get(row.id)?.campaignId || ""));
+        if (!camp402r24) continue;
+        const slots402r24 = Number(camp402r24.creatorsNeeded) || 0;
+        const budget402r24 = Number.isInteger(camp402r24.budgetCents)
+          ? Number(camp402r24.budgetCents)
+          : Math.round((Number(camp402r24.budget) || 0) * 100);
+        if (slots402r24 > 0 && budget402r24 > 0)
+          row.moneyCents = Math.floor(budget402r24 / slots402r24);
+        if (camp402r24.deadlineDate)
+          row.detail += ` · deadline ${String(camp402r24.deadlineDate).slice(0, 10)}`;
+      }
+    } catch { /* money stays unknown; row still shows */ }
+  }
   return { rows, failed, approximate };
 }
 // i334 (1.1) save/clear the brand money record + sync the public
@@ -7643,6 +7708,34 @@ export async function adminUpdateCampaign308(id: string, f: CampaignForm308, sel
 // i308 applied count: promoters cannot write campaigns (admin-only rules),
 // so the counter cannot be incremented on apply. Admin UI computes the
 // real applied count from the applications list instead of trusting it.
+// i402r24 A4: duplicate check never looked at the application's
+// OWN channel link — same channel under two accounts showed green.
+// Cross-check platformLink against other promoters' socials and
+// other applications' platformLinks (different creatorUid only).
+export function applicationChannelDup402r24(
+  apps: { id: string; creatorUid: string; platformLink?: string }[],
+  users: { uid: string; socials?: Record<string, string> }[]):
+  Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  const owner402r24 = new Map<string, Set<string>>();
+  const claim402r24 = (link: unknown, uid: string) => {
+    const c = canonicalChannel341(link);
+    if (c && c.includes(".")) // host identity only, bare handle = weak
+      (owner402r24.get(c) || owner402r24.set(c, new Set()).get(c)!).add(uid);
+  };
+  for (const u of users)
+    for (const v of Object.values(u.socials || {})) claim402r24(v, u.uid);
+  for (const a of apps) claim402r24(a.platformLink, a.creatorUid);
+  for (const a of apps) {
+    const c = canonicalChannel341(a.platformLink);
+    if (!c || !c.includes(".")) continue;
+    const others402r24 = [...(owner402r24.get(c) || [])]
+      .filter((uid) => uid !== a.creatorUid);
+    if (others402r24.length)
+      out.set(a.id, [`⚠️ Same channel as another account (${c})`]);
+  }
+  return out;
+}
 // i329 (0.9) applications: waiting (applied) segment first oldest,
 // then decided; shortlisted first within page. 50/page cursor.
 export async function fetchAdminApplications308(cursor329?: AdminCursor329 | null):

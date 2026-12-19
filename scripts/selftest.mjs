@@ -6852,5 +6852,25 @@ ok("i402r23 tab rail chevron affordance + thin scrollbar + snap",
   && R340("src/app/dashboard/admin/page.tsx").includes("tabEnd402r23"));
 ok("i402r23 skeleton named loading line not bare bars",
   R340("src/app/dashboard/admin/page.tsx").includes("Loading {name}"));
+ok("i402r24 A1 idempotent select verifies linked order in-tx",
+  R340("src/lib/store.ts").includes("selected-order-broken402r24")
+  && R340("src/lib/store.ts").includes("verified idempotent retry")
+  && R340("src/app/dashboard/admin/page.tsx").includes("selected-order-broken402r24"));
+ok("i402r24 A2 funded one truth instalments sum in select",
+  R340("src/lib/store.ts").includes("A2 one funded truth")
+  && R340("src/lib/store.ts").includes("fundingInstalmentsTotal377(fundInst402r24)"));
+ok("i402r24 A3 kill warning confirm + audit, decide not blocked",
+  R340("src/lib/store.ts").includes("kill-payouts-paused402r24")
+  && R340("src/app/dashboard/admin/page.tsx").includes("Kill switch: payouts PAUSED"));
+ok("i402r24 A4 application channel duplicate cross-check",
+  R340("src/lib/store.ts").includes("applicationChannelDup402r24")
+  && R340("src/app/dashboard/admin/page.tsx").includes("appChanDup402r24"));
+ok("i402r24 A5 confirm deadline followers dup + A6 lookup blocks select",
+  R340("src/app/dashboard/admin/page.tsx").includes("decideInfo402r24")
+  && R340("src/app/dashboard/admin/page.tsx").includes("no blind decision")
+  && R340("src/app/dashboard/admin/page.tsx").includes("Promoter not loaded — Select disabled"));
+ok("i402r24 triage application cap money + deadline surfaces",
+  R340("src/lib/store.ts").includes("R71.1 triage surfaces waiting applications")
+  && R340("src/lib/store.ts").includes("row.moneyCents = Math.floor(budget402r24 / slots402r24)"));
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);
