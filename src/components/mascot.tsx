@@ -66,10 +66,10 @@ const FAQ: QA[] = [
     hi: "गिने व्यूज़ = लाइव पोस्ट की सबसे ऊँची dated verified count से invalid घटाकर, कैंपेन cap/threshold के भीतर। तय समय तक पोस्ट live रखें; revision rounds package/order terms में होते हैं।",
     ne: "गनिएको भ्यु = लाइभ पोस्टको सबैभन्दा उच्च dated verified count बाट invalid घटाएर, क्याम्पेन cap/threshold भित्र। तय समयसम्म पोस्ट live राख्नुहोस्; revision rounds package/order terms मा हुन्छ।" } },
   { href: "/privacy", keys: ["privacy", "data", "delete", "ডেটা", "डेटा"], a: {
-    en: "I only remember this chat on your device — delete a chat from history anytime. Account data export/deletion lives in Settings; held money and dispute evidence are never deleted.",
-    bn: "আমি শুধু তোমার ডিভাইসে এই চ্যাট মনে রাখি — History থেকে যেকোনো সময় chat মুছে ফেলো। Account data export/deletion Settings এ; held money আর dispute evidence কখনো delete হয় না।",
-    hi: "मुझे केवल आपके डिवाइस पर यह चैट याद है — नीचे कभी भी मिटाएँ। Account data export/deletion Settings में है; held money और dispute evidence कभी delete नहीं होते।",
-    ne: "मलाई तपाईंको डिभाइसमा यो च्याट मात्र याद छ — तल जुनसुकै बेला मेटाउनुहोस्। Account data export/deletion Settings मा छ; held money र dispute evidence कहिल्यै delete हुँदैन।" } },
+    en: "I only remember this chat on your device — delete a chat from history anytime. For account data requests, contact us through the Help Centre; held money and dispute evidence are never deleted.",
+    bn: "আমি শুধু তোমার ডিভাইসে এই চ্যাট মনে রাখি — History থেকে যেকোনো সময় chat মুছে ফেলো। Account data-র জন্য Help Centre দিয়ে যোগাযোগ করো; held money আর dispute evidence কখনো delete হয় না।",
+    hi: "मुझे केवल आपके डिवाइस पर यह चैट याद है — नीचे कभी भी मिटाएँ। Account data के लिए Help Centre से संपर्क करें; held money और dispute evidence कभी delete नहीं होते।",
+    ne: "मलाई तपाईंको डिभाइसमा यो च्याट मात्र याद छ — तल जुनसुकै बेला मेटाउनुहोस्। Account data का लागि Help Centre बाट सम्पर्क गर्नुहोस्; held money र dispute evidence कहिल्यै delete हुँदैन।" } },
   { href: "/dashboard", keys: ["next step", "work", "পরের step", "अगला step", "अर्को step", "compare", "finish my profile", "profile কীভাবে", "profile कैसे", "profile कसरी"], a: {
     en: "Open Work: needs action first, then active, then done. To compare promoters, check category, platform, average views and the per-million rate together — average views are not a guarantee. Finish your profile from You/Profile, one section at a time.",
     bn: "Work খোলো: আগে needs action, তারপর active, তারপর done। Promoter compare করতে category, platform, average views আর per-million rate একসাথে দেখো — average views guarantee নয়। Profile একটা একটা section করে শেষ করো।",
@@ -332,10 +332,10 @@ qa307("/dashboard/notifications",["notification ashe na","notification nai","ন
  "ऊपर bell और Settings → Notification preferences देखें। Browser notification बंद किया हो तो allow करें, फिर status सीधे My Work/My Work में देखें।",
  "माथिको bell र Settings → Notification preferences हेर्नुहोस्। Browser notification बन्द गरेको भए allow गर्नुहोस्, त्यसपछि status सिधै My Work/My Work मा हेर्नुहोस्।");
 qa307("/dashboard/settings",["delete account","profile delete","delete profile","account delete","account delete korbo","অ্যাকাউন্ট মুছবো","account मिटाना","account मेटाउने"],
- "Account deletion/data options live in Settings. Held money, open orders and dispute evidence cannot simply be deleted — finish or resolve those first, then follow Settings.",
- "Account deletion/data option Settings-এ আছে। Held money, open order আর dispute evidence সহজে মোছা যায় না — আগে সেগুলো শেষ/মীমাংসা করে তারপর Settings অনুসরণ করো।",
- "Account deletion/data option Settings में हैं। Held money, open order और dispute evidence आसानी से नहीं मिटते — पहले वे खत्म/सुलझाकर फिर Settings का पालन करें।",
- "Account deletion/data option Settings मा छन्। Held money, open order र dispute evidence सजिलै मेटिँदैन — पहिले ती सकाएर/मिलाएर त्यसपछि Settings पालना गर्नुहोस्।");
+ "For account deletion/data requests, contact us through the Help Centre. Held money, open orders and dispute evidence cannot simply be deleted — finish or resolve those first.",
+ "Account deletion/data-র জন্য Help Centre দিয়ে যোগাযোগ করো। Held money, open order আর dispute evidence সহজে মোছা যায় না — আগে সেগুলো শেষ/মীমাংসা করো।",
+ "Account deletion/data के लिए Help Centre से संपर्क करें। Held money, open order और dispute evidence आसानी से नहीं मिटते — पहले वे खत्म/सुलझाएँ।",
+ "Account deletion/data का लागि Help Centre बाट सम्पर्क गर्नुहोस्। Held money, open order र dispute evidence सजिलै मेटिँदैन — पहिले ती सकाउनुहोस्/मिलाउनुहोस्।");
 qa307("/help",["company campaign","brand campaign","amar company","কোম্পানির campaign","company campaign चलाना","company को campaign"],
  "Companies deal with Iftopia personally outside the site — there are no brand accounts. A company should contact Iftopia directly; promoters only apply to campaigns Iftopia posts.",
  "Company সাইটের বাইরে সরাসরি Iftopia-এর সাথে কথা বলে — brand account নেই। Company-কে সরাসরি Iftopia-র সাথে যোগাযোগ করতে হবে; promoter শুধু Iftopia-র দেওয়া campaign-এ apply করে।",

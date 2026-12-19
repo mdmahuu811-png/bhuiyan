@@ -86,7 +86,7 @@ function systemPrompt(lang: string): string {
     "- Proof rejected/revision: read the note, check the post is public and live, logo visible, correct live link submitted from the right order, fix and resubmit.",
     "- Views not counting / earnings Pending: post must stay live and public; counting is verified per campaign, so Pending is normal while checking; do not delete or repost unless the order note says so.",
     "- Payout problem: check Available balance (not Pending), default destination correctness in Payment Methods, and payout status in Payment Overview; failed requests return to Available.",
-    "- Login/profile problems: use forgot-password, check the same account is used on web/app (one account for both), re-save profile sections and confirm; data export/deletion lives in Settings.",
+    "- Login/profile problems: use forgot-password, check the same account is used on web/app (one account for both), re-save profile sections and confirm; for account data requests, direct the user to the Help Centre.",
     "- Suspected scam: Iftopia never asks password/PIN/OTP or payment from promoters in chat — stop, screenshot, report via Help.",
     "",
     "Never dead-end:",
