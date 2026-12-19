@@ -289,20 +289,21 @@ export default function P() {
             <LineIcon name="chevR" size={18} /></button>
         </nav>}
         {view162 === "account" && <>{back162("root", t("settings"))}{card(t("account149"), t("accountInfoSub75"), <>
-          <div className="st149-row">
+          <div className="st149-row" style={{ alignItems: "center" }}>
             <span className="st156-chip"><LineIcon name="mail" size={18} /></span>
-            <span style={{ flex: 1 }}><b>{t("email149")}</b></span>
-            <span className="st156-val">{user?.email || "—"}
+            <span style={{ flex: "1 1 120px", minWidth: 0 }}><b>{t("email149")}</b></span>
+            <span className="st156-val" style={{ display: "inline-flex", alignItems: "center", alignContent: "center", gap: 8, flex: "1 1 260px", minWidth: 0, lineHeight: 1.4 }}>
+              <span style={{ overflowWrap: "anywhere" }}>{user?.email || "—"}</span>
               {user && (emailVer
-                ? <span className="st90-badge ok">{t("emailVerified149")}</span>
-                : <><span className="st90-badge">{t("notVerified90")}</span>{resendBtn151}</>)}</span>
+                ? <span className="st90-badge ok" style={{ alignSelf: "center", marginTop: 0, lineHeight: 1, whiteSpace: "nowrap" }}>{t("emailVerified149")}</span>
+                : <><span className="st90-badge" style={{ alignSelf: "center", marginTop: 0, lineHeight: 1, whiteSpace: "nowrap" }}>{t("notVerified90")}</span>{resendBtn151}</>)}</span>
           </div>
-          <form className="st149-row" onSubmit={(e) => { e.preventDefault(); savePhone(); }}>
+          <form className="st149-row" style={{ alignItems: "center" }} onSubmit={(e) => { e.preventDefault(); savePhone(); }}>
             <span className="st156-chip"><LineIcon name="phone" size={18} /></span>
-            <span style={{ flex: 1, minWidth: 180 }}><b>{t("phone149")}</b><small>{phoneErr152 ? t("phoneLoadFail152") : t("phoneHelper156")}</small>
+            <span style={{ flex: "1 1 180px", minWidth: 0 }}><b>{t("phone149")}</b><small>{phoneErr152 ? t("phoneLoadFail152") : t("phoneHelper156")}</small>
                 {phoneErr152 && <button type="button" className="st90-link" onClick={() => setPrefsReload150(prefsReload150 + 1)}>{t("retryLoad150")}</button>}</span>
-            <span style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-              <input ref={phoneRef} className="pf73-input" style={{ maxWidth: 260 }} type="tel" inputMode="tel"
+            <span style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", flex: "1 1 280px", minWidth: 0, justifyContent: "flex-end" }}>
+              <input ref={phoneRef} className="pf73-input" style={{ flex: "1 1 200px", minWidth: 0, width: "100%", maxWidth: 300 }} type="tel" inputMode="tel"
                 aria-label={t("phone149")} placeholder="01XXXXXXXXX" value={phone}
                 onChange={(e) => { phoneTouched150.current = true; setPhone(e.target.value); }} />
               {normPhone149(phone) !== (phoneSaved || "") &&
