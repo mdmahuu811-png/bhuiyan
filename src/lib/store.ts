@@ -44,6 +44,18 @@ const hash311 = (text: string) => {
   }
   return h1.toString(36) + h2.toString(36);
 };
+// i402r27 notify transition token: stamped in the SAME tx as the
+// transition and returned to act(), which keys the promoter
+// notification deterministically on it. A timeout/failure after the
+// transition committed can be retried: the store returns the SAME
+// token from the already-transitioned doc, so the retry re-notifies
+// exactly once (createNotification308 dedupes) instead of the notice
+// being lost forever or duplicated. Legacy docs without a token get
+// a deterministic legacy token from their transition evidence.
+const notifyToken402r27 = () => `ntok402r27-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
+const notifyTokenOf402r27 = (v: unknown, legacySeed: string): string =>
+  typeof v === "string" && v.startsWith("ntok402r27-") ? v
+    : `ntok402r27-legacy-${hash311(legacySeed)}`;
 // i311 canonical brief version bv2-: terms a promoter applies under.
 // funded/status deliberately excluded (funding flip is not a terms change).
 export type BriefParts311 = { title: string; brand: string; category: string; desc: string;
@@ -699,6 +711,7 @@ export async function selectApplication239(adminUid: string, applicationId: stri
     // real selected applications in-tx (bounded at capacity+1) and
     // take the HIGHER figure; the write below heals the counter.
     let counted387 = 0;
+    let existingCap402r27 = 0; // i402r27 A9 live-order cap sum
     if (capacity > 0) {
       const txGet387 = tx.get as unknown as (q: unknown) =>
         Promise<{ docs: { id: string;
@@ -730,6 +743,14 @@ export async function selectApplication239(adminUid: string, applicationId: stri
         limit(Math.max(501, capacity + 1))));
       counted387 = Math.max(counted387, campOrders402r9.docs
         .filter((x) => liveOrder402r9(x.data())).length);
+      // i402r27 A9: cap already committed to live orders (recorded
+      // cap, legacy fallback = recorded amount) for the budget guard.
+      existingCap402r27 = campOrders402r9.docs
+        .filter((x) => liveOrder402r9(x.data()))
+        .reduce((sum402r27, x) => { const od402r27 = x.data();
+          return sum402r27 + (Number.isInteger(od402r27.capCents309)
+            && Number(od402r27.capCents309) > 0
+            ? Number(od402r27.capCents309) : centsOf250(od402r27)); }, 0);
       const myOrders402r9 = await txGet387(query(
         collection(db, "orders"),
         where("creatorUid", "==", String(app.creatorUid || "")),
@@ -755,6 +776,19 @@ export async function selectApplication239(adminUid: string, applicationId: stri
     const budgetCents383 = Number.isInteger(camp.budgetCents)
       ? Number(camp.budgetCents) : Math.round((Number(camp.budget) || 0) * 100);
     if (budgetCents383 < capacity) throw new Error("campaign-cap-zero383");
+    // i402r27 A9: a legacy campaign with rate <= 0 / non-finite minted
+    // an order that could never earn (approve formula = $0 forever);
+    // and slots/budget edited after earlier selections could make
+    // live cap-sum + this new cap exceed the whole campaign budget.
+    // Refuse both here, amounts named, before any order exists.
+    const rateCents402r27 = Number.isInteger(camp.rateCents) && Number(camp.rateCents) > 0 ? Number(camp.rateCents)
+      : Number.isInteger(camp.ratePerMillionCents) && Number(camp.ratePerMillionCents) > 0 ? Number(camp.ratePerMillionCents)
+      : Number.isFinite(Number(camp.ratePerMillion)) ? Math.round(Number(camp.ratePerMillion) * 100) : 0;
+    if (!Number.isFinite(rateCents402r27) || rateCents402r27 <= 0)
+      throw new Error(`select-rate-invalid402r27|${budgetCents383}|${capacity}`);
+    const newCap402r27 = Math.floor(budgetCents383 / capacity);
+    if (existingCap402r27 + newCap402r27 > budgetCents383)
+      throw new Error(`select-cap-over-budget402r27|${existingCap402r27}|${newCap402r27}|${budgetCents383}`);
     // i314 a cancelled order (cancel approved / dispute closed) must not
     // block reselection forever: supersede it with a fresh order id.
     for (let r314 = 1; ; r314++) {
@@ -766,7 +800,12 @@ export async function selectApplication239(adminUid: string, applicationId: stri
         throw new Error("order-already-exists");
     }
     const orderRef = doc(db, "orders", orderId);
+    // i402r27 ghost select: empty creatorUid / missing promoter user
+    // doc minted an order nobody can ever be paid for. Fail closed.
+    if (!String(app.creatorUid || "").trim())
+      throw new Error("select-ghost-promoter402r27");
     const userSnap314 = await tx.get(doc(db, "users", String(app.creatorUid || "")));
+    if (!userSnap314.exists()) throw new Error("select-ghost-promoter402r27");
     // i319 (0.6) suspended promoter can never be selected, even if they
     // applied before suspension; rules mirror this cross-doc check.
     if (userSnap314.exists() && userSnap314.data().suspended === true)
@@ -790,14 +829,15 @@ export async function selectApplication239(adminUid: string, applicationId: stri
       desc314: String(camp.desc || camp.brief || "").slice(0, 4000),
       ...(camp.assetPack ? { assetPack314: camp.assetPack } : {}),
       ...(camp.rights ? { rights: normalizeRights(camp.rights) } : {}), // i314 snapshot terms/logo so pause/close never strands promoter
-      ratePerMillionCents239: Number.isInteger(camp.rateCents) && Number(camp.rateCents) > 0 ? Number(camp.rateCents) : Number.isInteger(camp.ratePerMillionCents) && Number(camp.ratePerMillionCents) > 0 ? Number(camp.ratePerMillionCents) : Number.isFinite(Number(camp.ratePerMillion)) ? Math.round(Number(camp.ratePerMillion) * 100) : 0, // i309 legacy decimal rate
+      ratePerMillionCents239: rateCents402r27, // i402r27 A9 validated > 0 above (i309 legacy decimal rate included)
       countedViews: 0, proofLink: "", brand311: String(camp.brand || ""), platform311: String(app.platform || camp.platform || ""), // i402 chosen platform, fallback campaign list
       // i338 (1.3) promoter's own expected views snapshot for the >3x
       // verdict warning; additive, absent on legacy orders.
       ...(typeof app.expectedViews === "number" && app.expectedViews > 0
         ? { expectedViews338: Math.floor(app.expectedViews) } : {}),
       briefVersion311: briefVersionOfDoc311(camp), paidCents311: 0,
-      capCents309: capacity > 0 ? Math.floor((Number.isInteger(camp.budgetCents) ? Number(camp.budgetCents) : Math.round(Number(camp.budget || 0) * 100)) / capacity) : 0, createdAt: serverTimestamp(), updatedAt: serverTimestamp() }); // i311 snapshots + per-slot cap from integer cents
+      capCents309: newCap402r27, // i402r27 A9 cap-sum checked vs budget above
+      createdAt: serverTimestamp(), updatedAt: serverTimestamp() }); // i311 snapshots + per-slot cap from integer cents
     // i319 audit id keyed by ORDER, not application: reselection after a
     // cancelled order (-rN) previously collided with the first selection's
     // audit doc, and auditLogs update is rules-denied, killing the whole tx.
@@ -1355,6 +1395,7 @@ export async function setTicketStatus(id: string, status: string,
   // i384 close/reopen against the reply count admin actually saw: a
   // promoter follow-up since load must not be closed unseen.
   let already402r12 = false;
+  let token402r27 = ""; // i402r27 transition token for exactly-once notify
   await timeout(runTransaction(db, async (tx) => {
     const ref384 = doc(db, "tickets", id);
     const snap384 = await tx.get(ref384);
@@ -1376,10 +1417,19 @@ export async function setTicketStatus(id: string, status: string,
       if (seen384 !== expectedReplies384) throw new Error("ticket-changed384");
     }
     already402r12 = curStatus402r11 === status; // i402r12 repeat tap / other tab already did it
+    // i402r27: already-in-state is NOT "skip notify" any more — the
+    // first attempt may have committed then lost its notification.
+    // Return the stamped token (legacy: deterministic from updatedAt)
+    // so act() re-notifies deduped exactly once.
+    token402r27 = already402r12
+      ? notifyTokenOf402r27(snap384.data().statusToken402r27,
+          `ticket:${id}:${status}:${isoOf311(snap384.data().updatedAt)}`)
+      : notifyToken402r27();
     if (!already402r12)
-      tx.update(ref384, { status, updatedAt: serverTimestamp() });
+      tx.update(ref384, { status, statusToken402r27: token402r27,
+        updatedAt: serverTimestamp() });
   }), 8000);
-  return already402r12 ? "already402r12" : "changed402r12";
+  return token402r27; // i402r27 act() keys notify on this token
 }
 
 export type ReviewDoc = { id: string; name: string; stars: number; text: string; when: string; createdAt?: string };
@@ -4721,19 +4771,26 @@ export function proofFrozen324(status: string): boolean {
     "payment sent", "payout sent", "disbursed", "transferred", "settled", "released",
     "completed", "complete"].includes(v) || v.includes("disput");
 }
-export type ProofVersion324 = { link: string; screenshot: string; at: string; by: string; reason402r19?: string }; // i402r19 correction reason in-tx
+export type ProofVersion324 = { link: string; screenshot: string; at: string; by: string; reason402r19?: string;
+  prevViews402r27?: number; prevAmountCents402r27?: number; prevPaidCents402r27?: number }; // i402r19 reason; i402r27 P9 reset audit
 export const mapProofVersions324 = (v: unknown): ProofVersion324[] =>
   (Array.isArray(v) ? v : []).filter((x): x is Record<string, unknown> => !!x && typeof x === "object")
     .map((x) => ({ link: String(x.link || "").slice(0, 500), screenshot: String(x.screenshot || "").slice(0, 500),
       at: String(x.at || "").slice(0, 40), by: String(x.by || "").slice(0, 80),
       ...(typeof x.reason402r19 === "string" && x.reason402r19
-        ? { reason402r19: x.reason402r19.slice(0, 500) } : {}) })) // i402r19
+        ? { reason402r19: x.reason402r19.slice(0, 500) } : {}),
+      ...(Number.isInteger(x.prevViews402r27) ? { prevViews402r27: Number(x.prevViews402r27) } : {}),
+      ...(Number.isInteger(x.prevAmountCents402r27) ? { prevAmountCents402r27: Number(x.prevAmountCents402r27) } : {}),
+      ...(Number.isInteger(x.prevPaidCents402r27) ? { prevPaidCents402r27: Number(x.prevPaidCents402r27) } : {}) })) // i402r19+i402r27
     .filter((x) => x.link || x.screenshot).slice(-20); // i324 tolerant read, capped
 export function appendProofVersion324(prev: unknown, v: ProofVersion324): ProofVersion324[] {
   const list = mapProofVersions324(prev);
   const clean: ProofVersion324 = { link: v.link.trim().slice(0, 500),
     screenshot: v.screenshot.trim().slice(0, 500), at: v.at.slice(0, 40), by: v.by.slice(0, 80),
-    ...(v.reason402r19?.trim() ? { reason402r19: v.reason402r19.trim().slice(0, 500) } : {}) }; // i402r19
+    ...(v.reason402r19?.trim() ? { reason402r19: v.reason402r19.trim().slice(0, 500) } : {}),
+    ...(Number.isInteger(v.prevViews402r27) ? { prevViews402r27: v.prevViews402r27 } : {}),
+    ...(Number.isInteger(v.prevAmountCents402r27) ? { prevAmountCents402r27: v.prevAmountCents402r27 } : {}),
+    ...(Number.isInteger(v.prevPaidCents402r27) ? { prevPaidCents402r27: v.prevPaidCents402r27 } : {}) }; // i402r19+i402r27
   if (!clean.link && !clean.screenshot) return list;
   const last = list[list.length - 1];
   if (last && last.link === clean.link && last.screenshot === clean.screenshot) return list; // resubmit same = no new version
@@ -6736,14 +6793,14 @@ export async function saveKillSwitch324(next: KillSwitch324, onlyKey374?: keyof 
 // admin page act() helper writes the audit entry. Promoters can never
 // call this — rules orders update is admin-or-owner-scoped and the
 // owner scope excludes proofVersions324/frozen proof fields.
-export async function adminCorrectProof324(orderId: string, link: string, reason: string, dupOverrideReason377 = "") { // i377 registry move/override
+export async function adminCorrectProof324(orderId: string, link: string, reason: string, dupOverrideReason377 = "", paidAck402r27 = "") { // i377 registry; i402r27 P9 paid typed ack
   const cleanLink324 = link.trim().slice(0, 500);
   if (!/^https:\/\/[^\s]+$/.test(cleanLink324)) throw new Error("proof-correction-link324");
   if (reason.trim().length < 3) throw new Error("proof-correction-reason324");
   const { auth, db } = await import("@/lib/firebase");
   const me324 = auth.currentUser;
   if (!isOwnerAdmin324(me324?.email, me324?.emailVerified)) throw new Error("admin-only324");
-  const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  const { doc, runTransaction, serverTimestamp, collection, query, where, limit } = await import("firebase/firestore"); // i402r27 open-payout check
   let creator371 = "";
   await timeout(runTransaction(db, async (tx) => {
     const snap = await tx.get(doc(db, "orders", orderId));
@@ -6752,6 +6809,30 @@ export async function adminCorrectProof324(orderId: string, link: string, reason
     creator371 = String(d.creatorUid || ""); // i371
     if (!proofFrozen324(String(d.status || "")))
       throw new Error("proof-not-frozen362"); // i362 correction only on frozen proof
+    // i402r27 P9: correcting onto a NEW post must not silently carry
+    // the old post's counted views/amount (incl. already-paid money)
+    // onto it. The correction resets views+amount to 0 and returns
+    // the order to proof review for re-verification; paid orders
+    // additionally need the typed ack naming the paid amount, and a
+    // disputed order / open payout request blocks the reset outright
+    // (dispute freeze + reservation truth must not be rewritten).
+    const prevViews402r27 = typeof d.countedViews === "number" && Number.isFinite(d.countedViews) ? d.countedViews : 0;
+    const prevAmount402r27 = centsOf250(d);
+    const prevPaid402r27 = Number.isInteger(d.paidCents311) ? Number(d.paidCents311) : 0;
+    if (String(d.status || "").toLowerCase().includes("disput"))
+      throw new Error(`proof-correction-disputed402r27|${prevViews402r27}|${prevAmount402r27}|${prevPaid402r27}`);
+    if (prevPaid402r27 > 0
+        && paidAck402r27.trim() !== `RESET ${(prevPaid402r27 / 100).toFixed(2)}`)
+      throw new Error(`proof-correction-paid-ack402r27|${prevViews402r27}|${prevAmount402r27}|${prevPaid402r27}`);
+    if (prevAmount402r27 > 0 && String(d.creatorUid || "")) {
+      const txGet402r27 = tx.get as unknown as (q: unknown) =>
+        Promise<{ docs: { data: () => Record<string, unknown> }[]; size: number }>;
+      const pSnap402r27 = await txGet402r27(query(collection(db, "payoutRequests"),
+        where("ownerUid", "==", String(d.creatorUid)), limit(1000)));
+      if (pSnap402r27.size >= 1000) throw new Error("payout-integrity-unverifiable324");
+      if (openPayoutRemaining376(pSnap402r27.docs.map((x) => x.data())) > 0)
+        throw new Error(`proof-correction-payout-open402r27|${prevViews402r27}|${prevAmount402r27}|${prevPaid402r27}`);
+    }
     const curLink362 = String((d.proof as Record<string, unknown> | undefined)?.liveLink || d.proofLink || "");
     if (curLink362.trim() === cleanLink324)
       throw new Error("proof-correction-same362"); // i362 no-op correction is an error, not a version
@@ -6770,18 +6851,25 @@ export async function adminCorrectProof324(orderId: string, link: string, reason
       link: cleanLink324,
       screenshot: String((d.proof as Record<string, unknown> | undefined)?.screenshotLink || ""),
       at: new Date().toISOString(), by: "admin",
-      reason402r19: cutSafe384(reason.trim(), 500) }); // i402r19 reason commits WITH the correction, audit is the copy
+      reason402r19: cutSafe384(reason.trim(), 500),
+      prevViews402r27, prevAmountCents402r27: prevAmount402r27,
+      prevPaidCents402r27: prevPaid402r27 }); // i402r19+i402r27 P9 reset evidence commits WITH the correction
     const proofObj362 = (d.proof && typeof d.proof === "object")
       ? { ...(d.proof as Record<string, unknown>), liveLink: cleanLink324 } : undefined;
     applyProofRegistry377(tx as never, db, doc as never, serverTimestamp,
       newReg377, { orderId, creatorUid: String(d.creatorUid || ""),
-        campaignId: String(d.campaignId || ""), amountCents: centsOf250(d),
-        views: typeof d.countedViews === "number" ? d.countedViews : 0,
+        campaignId: String(d.campaignId || ""), amountCents: 0, // i402r27 P9 new post starts unverified
+        views: 0,
         canonical: newCanonical377, fingerprint: newFingerprint378,
         overrideReason: dupOverrideReason377,
         actorUid: me324?.uid || "admin" }); // i377 throws on other-order duplicate
     tx.update(doc(db, "orders", orderId), { proofLink: cleanLink324,
       ...(proofObj362 ? { proof: proofObj362 } : {}), // i362 liveLink corrected too (UI reads it first)
+      // i402r27 P9 reset: old views/amount never ride onto the new
+      // post; re-verify from proof review. paidCents311 stays as the
+      // money-out record (typed ack above); proofApprovedAt cleared.
+      status: "proof submitted", countedViews: 0, amountCents: 0, amount: 0,
+      proofApprovedAt308: "", proofSubmittedAt402: serverTimestamp(),
       proofVersions324: versions324, updatedAt: serverTimestamp() });
   }), 8000);
   if (creator371) { // i371 correction re-anchors ledger truth
@@ -7949,21 +8037,34 @@ export async function fetchAdminApplications308(cursor329?: AdminCursor329 | nul
       - (b.status === "applied" ? (b.shortlisted308 ? 0 : 1) : 2)
       || byCreatedAsc311(a, b) }, cursor329); // i311 actionable FIFO
 }
-export async function rejectApplication308(id: string, reason: string) {
+export async function rejectApplication308(id: string, reason: string): Promise<string> { // i402r27 returns notify token
   if (reason.trim().length > 500) // i387 was silently cut; notification carried full text
     throw new Error("reject-reason-too-long387");
   const { db } = await import("@/lib/firebase");
   const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
   // rejected promoter may reapply (submitApplicationDoc allows it);
   // i309 only an applied application can be rejected (never a selected one)
+  let token402r27 = "";
   await timeout(runTransaction(db, async (tx) => {
     const snap = await tx.get(doc(db, "applications", id));
     if (!snap.exists()) throw new Error("application-not-found");
-    if (appStatus387(snap.data().status) !== "applied") throw new Error("application-not-rejectable"); // i387 variants
+    const cur402r27 = appStatus387(snap.data().status);
+    // i402r27 timeout-retry: already rejected = return the stamped
+    // token so act() re-notifies deduped exactly once (the first
+    // attempt may have committed then lost its notification).
+    if (cur402r27 === "rejected") {
+      token402r27 = notifyTokenOf402r27(snap.data().rejectToken402r27,
+        `reject:${id}:${isoOf311(snap.data().updatedAt)}:${String(snap.data().rejectionReason || "")}`);
+      return;
+    }
+    if (cur402r27 !== "applied") throw new Error("application-not-rejectable"); // i387 variants
+    token402r27 = notifyToken402r27();
     tx.update(doc(db, "applications", id),
       { status: "rejected", shortlisted308: false, // i387 no stale star on a rejected card
-        rejectionReason: cutSafe384(reason.trim(), 500), updatedAt: serverTimestamp() });
+        rejectionReason: cutSafe384(reason.trim(), 500),
+        rejectToken402r27: token402r27, updatedAt: serverTimestamp() });
   }), 8000);
+  return token402r27;
 }
 export async function shortlistApplication308(id: string, on: boolean) {
   const { db } = await import("@/lib/firebase");
@@ -7973,6 +8074,14 @@ export async function shortlistApplication308(id: string, on: boolean) {
   await timeout(runTransaction(db, async (tx) => { // i309 shortlist only while applied
     const snap = await tx.get(doc(db, "applications", id));
     if (!snap.exists() || appStatus387(snap.data().status) !== "applied") throw new Error("application-not-shortlistable"); // i387 variants
+    // i402r27 shortlist respects suspension like select does: a
+    // suspended promoter must not be starred toward selection
+    // (un-shortlisting stays allowed so the star can be removed).
+    if (on && String(snap.data().creatorUid || "").trim()) {
+      const u402r27 = await tx.get(doc(db, "users", String(snap.data().creatorUid)));
+      if (u402r27.exists() && u402r27.data().suspended === true)
+        throw new Error("promoter-suspended-shortlist402r27");
+    }
     tx.update(doc(db, "applications", id), { shortlisted308: on, updatedAt: serverTimestamp() });
   }), 8000);
 }
@@ -8129,6 +8238,18 @@ export async function setCountedViews308(order: OrderDoc, views: number, amountC
         ? await tx.get(doc(db, "applications", d.applicationId)) : null;
       const userSnap402r25 = typeof d.creatorUid === "string" && d.creatorUid
         ? await tx.get(doc(db, "users", d.creatorUid)) : null;
+      // i402r27 author gate never checked the application BELONGS to
+      // this order: a mismatched applicationId borrowed another
+      // promoter/campaign's channel to pass the author check and
+      // release money. Hard block, no override.
+      if (typeof d.applicationId === "string" && d.applicationId) {
+        if (!appSnap402r25?.exists())
+          throw new Error(`proof-application-missing402r27|${amountCents}|${views}`);
+        const app402r27 = appSnap402r25.data();
+        if (String(app402r27.creatorUid || "") !== String(d.creatorUid || "")
+            || String(app402r27.campaignId || "") !== String(d.campaignId || ""))
+          throw new Error(`proof-application-mismatch402r27|${amountCents}|${views}`);
+      }
       const socials402r25 = userSnap402r25?.exists()
         && userSnap402r25.data().socials
         && typeof userSnap402r25.data().socials === "object"
@@ -8546,19 +8667,32 @@ export function extensionDeadline402(current: string, newDate: string): string {
   return /^\d{4}-\d{2}-\d{2}$/.test(cur) && cur > newDate ? cur : newDate;
 }
 export async function decideExtension308(order: OrderDoc, index: number, confirm: boolean,
-    expected402?: { newDate: string; at: string }) {
+    expected402?: { newDate: string; at: string }): Promise<string> { // i402r27 notify token
   const { db } = await import("@/lib/firebase");
   const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
+  let token402r27 = "";
   await timeout(runTransaction(db, async (tx) => { // i309 decide on fresh extensions, never clobber new requests
     const snap = await tx.get(doc(db, "orders", order.id));
     if (!snap.exists()) throw new Error("order-not-found");
+    const exts = normaliseExtensions(snap.data().extensionRequests); // i402r27 retry check before closed guard: re-notify must survive later order state
+    // i402r27 timeout-retry: same request already decided the same
+    // way = return its stamped token so act() re-notifies deduped
+    // exactly once (decline previously had no notify at all).
+    const rawExt402r27 = (Array.isArray(snap.data().extensionRequests)
+      ? snap.data().extensionRequests[index] : null) as Record<string, unknown> | null;
+    if (exts[index] && exts[index].status === (confirm ? "confirmed" : "declined")
+        && expected402 && exts[index].newDate === expected402.newDate
+        && exts[index].at === expected402.at) {
+      token402r27 = notifyTokenOf402r27(rawExt402r27?.decidedToken402r27,
+        `extension:${order.id}:${index}:${exts[index].newDate}:${exts[index].at}:${exts[index].status}`);
+      return;
+    }
     const st313 = normStatus98(String(snap.data().status || ""));
     // i402r15 paid synonyms ("paid out"/settled/...) + available
     // (pending payment/completed) slipped the raw list: extension
     // moved deadlines on money-released orders.
     if (["paid", "available", "excluded"].includes(orderMoneyState98(st313))
         || st313.includes("disput")) throw new Error("order-closed309"); // i313 extension never revives closed/paid/disputed
-    const exts = normaliseExtensions(snap.data().extensionRequests);
     if (!exts[index] || exts[index].status !== "requested") throw new Error("extension-not-pending309");
     // i402r7 index alone is not identity: if the array changed
     // since the card loaded, deciding by position could confirm a
@@ -8567,7 +8701,9 @@ export async function decideExtension308(order: OrderDoc, index: number, confirm
     if (expected402 && (exts[index].newDate !== expected402.newDate
         || exts[index].at !== expected402.at))
       throw new Error("extension-changed402");
-    const next = exts.map((e, i) => i === index ? { ...e, status: confirm ? "confirmed" as const : "declined" as const } : e);
+    token402r27 = notifyToken402r27();
+    const next = exts.map((e, i) => i === index ? { ...e, status: confirm ? "confirmed" as const : "declined" as const,
+      decidedToken402r27: token402r27 } : e); // i402r27 token rides the decided entry
     tx.update(doc(db, "orders", order.id), {
       extensionRequests: next,
       ...(confirm ? { deliveryDate: extensionDeadline402(
@@ -8575,17 +8711,28 @@ export async function decideExtension308(order: OrderDoc, index: number, confirm
       updatedAt: serverTimestamp(),
     });
   }), 8000);
+  return token402r27;
 }
-export async function decideCancel308(order: OrderDoc, approve: boolean) {
+export async function decideCancel308(order: OrderDoc, approve: boolean): Promise<string> { // i402r27 notify token
   const { db } = await import("@/lib/firebase");
   const { doc, runTransaction, serverTimestamp } = await import("firebase/firestore");
   let creator371 = "";
+  let token402r27 = "";
   await timeout(runTransaction(db, async (tx) => { // i309 cancel only a pending request, never available/paid money; slot freed
     const snap = await tx.get(doc(db, "orders", order.id));
     if (!snap.exists()) throw new Error("order-not-found");
     const d = snap.data();
     creator371 = String(d.creatorUid || ""); // i371
+    // i402r27 timeout-retry: cancel already decided the same way =
+    // return stamped token, act() re-notifies deduped exactly once
+    // (cancel-reject previously had no promoter notify at all).
+    if (d.cancelRequestStatus === (approve ? "approved" : "rejected")) {
+      token402r27 = notifyTokenOf402r27(d.cancelToken402r27,
+        `cancel:${order.id}:${String(d.cancelRequestStatus)}:${isoOf311(d.updatedAt)}`);
+      return;
+    }
     if (d.cancelRequestStatus !== "requested") throw new Error("cancel-not-pending309");
+    token402r27 = notifyToken402r27();
     // i402r12 cancel-approve must not close a DISPUTED order (slot
     // freed + status cancelled under a live dispute = evidence/money
     // freeze bypass); mirror decideExtension308. Rejecting the
@@ -8603,6 +8750,7 @@ export async function decideCancel308(order: OrderDoc, approve: boolean) {
     const appSnap309 = appRef309 ? await tx.get(appRef309) : null;
     tx.update(doc(db, "orders", order.id), {
       cancelRequestStatus: approve ? "approved" : "rejected",
+      cancelToken402r27: token402r27,
       ...(approve ? { status: "cancelled" } : {}),
       updatedAt: serverTimestamp(),
     });
@@ -8620,6 +8768,7 @@ export async function decideCancel308(order: OrderDoc, approve: boolean) {
     try { await syncPayoutLedger353(creator371); }
     catch { throw new Error("ledger-sync-failed362"); }
   }
+  return token402r27;
 }
 function mapPayout329(id: string, d: Record<string, unknown>): PayoutDoc {
   const ca = d.createdAt as { toDate?: () => Date } | string | undefined;

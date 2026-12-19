@@ -390,6 +390,8 @@ const ERR309: Record<string, string> = {
   "campaign-not-open": "Campaign is not live/open.",
   "campaign-deadline-passed": "Campaign deadline has passed.",
   "application-not-rejectable": "That application is no longer waiting (already decided). Refreshing…",
+  "select-ghost-promoter402r27": "⛔ This application has no promoter account on record (empty/missing user) — selecting would create an order nobody can be paid for. Nothing was selected. / এই application-এর promoter account নেই — select করলে টাকা দেওয়ার কেউ থাকবে না। কিছু select হয়নি।",
+  "promoter-suspended-shortlist402r27": "⛔ This promoter is suspended — shortlist is blocked like select. Unsuspend first. / এই প্রমোটার সাসপেন্ড — shortlist-ও বন্ধ, আগে আনসাসপেন্ড করুন।",
   "application-not-shortlistable": "That application is no longer waiting. Refreshing…",
   "application-not-selectable": "That application is no longer waiting. Refreshing…",
   "selected-order-broken402r24": "⛔ This application says Selected but its order is missing/mismatched/cancelled — NOT done. Check Orders before telling the promoter. / Selected লেখা থাকলেও order নেই/মেলে না — Done নয়, Orders দেখুন।",
@@ -644,6 +646,27 @@ const errText309 = (err: unknown) => {
     const [, amt402r26, formula402r26, rate402r26, v402r26] =
       m.split("|").map(Number);
     return `⛔ Recount final amount ${money308(amt402r26 || 0)} is still above counted views × rate: ${(v402r26 || 0).toLocaleString("en-US")} views × ${rate402r26 ? "$" + (rate402r26 / 100).toFixed(2) + "/1M" : "rate unknown"} = ${money308(formula402r26 || 0)}. Typed override reason required (downward included). Nothing was saved. / Amount এখনো views×rate-এর বেশি — typed override কারণ লাগবে।`; }
+  // i402r27 pipe-detail blocks: amounts/views named
+  if (m.startsWith("select-rate-invalid402r27|")) {
+    const [, bud402r27, slots402r27] = m.split("|").map(Number);
+    return `⛔ Campaign rate is $0/invalid — selecting would mint an order that can never earn. Budget ${money308(bud402r27 || 0)} · slots ${slots402r27 || 0}. Fix the campaign rate first. Nothing was selected. / Campaign rate $0/ভুল — আগে rate ঠিক করুন। কিছু select হয়নি।`; }
+  if (m.startsWith("select-cap-over-budget402r27|")) {
+    const [, exist402r27, newCap402r27, bud402r27] = m.split("|").map(Number);
+    return `⛔ Cap commitments already ${money308(exist402r27 || 0)} + this new cap ${money308(newCap402r27 || 0)} would exceed the campaign budget ${money308(bud402r27 || 0)}. Raise the budget or lower slots first. Nothing was selected. / Cap-এর যোগফল budget ছাড়িয়ে যাবে — আগে budget বাড়ান বা slots কমান। কিছু select হয়নি।`; }
+  if (m.startsWith("proof-correction-paid-ack402r27|")
+      || m.startsWith("proof-correction-disputed402r27|")
+      || m.startsWith("proof-correction-payout-open402r27|")) {
+    const [, v402r27, amt402r27, paid402r27] = m.split("|").map(Number);
+    const why402r27 = m.startsWith("proof-correction-disputed402r27|")
+      ? "order is in dispute — resolve the dispute first"
+      : m.startsWith("proof-correction-payout-open402r27|")
+        ? "an open payout request reserves this amount — complete/fail it first"
+        : "paid order needs the typed RESET acknowledgement";
+    return `⛔ Proof correction blocked — ${why402r27}. Counted views ${(v402r27 || 0).toLocaleString("en-US")} · amount ${money308(amt402r27 || 0)} · already paid ${money308(paid402r27 || 0)}. Nothing was changed. / প্রমাণ সংশোধন বন্ধ — কিছু বদলায়নি।`; }
+  if (m.startsWith("proof-application-mismatch402r27|")
+      || m.startsWith("proof-application-missing402r27|")) {
+    const [, amt402r27, v402r27] = m.split("|").map(Number);
+    return `⛔ Proof approve blocked — the linked application ${m.includes("missing") ? "is missing" : "belongs to a different promoter/campaign than this order"}. Approving ${money308(amt402r27 || 0)} for ${(v402r27 || 0).toLocaleString("en-US")} views was NOT done. Check the order/application link first. / Application এই order-এর নয় — approve বন্ধ, কিছু হয়নি।`; }
   const known402r13 = dupProofText377(m) || payoutDetailText377(m)
     || ERR309[m] || ERR309[m.split("|")[0]]; // i402r9 pipe-detail codes
   if (known402r13) return known402r13;
@@ -1891,7 +1914,7 @@ export default function P() {
         ? notificationText382(notify.text) : null;
       // i402r12 already-in-state transition (e.g. ticket already
       // closed by another tab): no duplicate promoter notification
-      if (notify?.uid && fnResult402r11 !== "already402r12") { try {
+      if (notify?.uid && fnResult402r11 !== "already402r12") { try { // i402r27 token results re-notify deduped, never skipped
         // i402r11 once-only ONLY for contact convert, keyed by the
         // actual transition: re-select / repeat payout outcome /
         // reopened convert are NEW events the promoter must hear
@@ -1906,12 +1929,18 @@ export default function P() {
         // are terminal; partial text carries amount+remaining+
         // TrxID, so each real partial differs). Everything else
         // keeps the nonce — true repeat events must re-notify.
-        const det402r13 = label.startsWith("application.select")
+        // i402r27 transition-token labels (reject / ticket close-open
+        // / extension / cancel): deterministic key from the token
+        // stamped in the transition tx — timeout-retry re-notifies
+        // exactly once, a genuinely new transition mints a new token.
+        const det402r27 = trans402r11.startsWith("ntok402r27-")
+          ? `${label}:${target}:${trans402r11}` : "";
+        const det402r13 = det402r27 || (label.startsWith("application.select")
             && trans402r11
           ? `application.select:${target}:${trans402r11}`
           : ["payout.paid", "payout.partial", "payout.failed"]
               .includes(label)
-            ? `${label}:${target}:${notify.text}` : "";
+            ? `${label}:${target}:${notify.text}` : ""); // i402r27 det402r27 short-circuits above
         await createNotification308(notify.uid, notify.icon, notify.text, notify.href,
           det402r13 || (once311 && trans402r11 !== "reopened"
             ? label + ":" + target + ":" + (trans402r11 || "created")
@@ -2807,7 +2836,17 @@ export default function P() {
             </div>
           </div>
         </div>}
-        <div className="adm308-tabwrap"><nav className="adm308-tabs" aria-label="Admin sections"
+        <div className="adm308-tabwrap"><nav className="adm308-tabs" aria-label="Admin sections" id="adm308-tabrail402r27"
+          ref={(n) => { // i402r27 chevron truth on mount/resize too: rail that FITS must not show a stale chevron (was scroll-only)
+            if (!n || typeof ResizeObserver === "undefined") return;
+            const measure402r27 = () => setTabEnd402r23(
+              n.scrollWidth <= n.clientWidth + 4
+              || n.scrollLeft + n.clientWidth >= n.scrollWidth - 4);
+            measure402r27();
+            const ro402r27 = new ResizeObserver(measure402r27);
+            ro402r27.observe(n);
+            return () => ro402r27.disconnect();
+          }}
           onScroll={(e) => { const n = e.currentTarget;
             setTabEnd402r23(n.scrollLeft + n.clientWidth >= n.scrollWidth - 4); }}>
           {TABS308.map(([id, label]) => { const n = tabBadge329(id);
@@ -2911,14 +2950,14 @@ export default function P() {
 
         {tab === "overview" && <>
           <div className="adm308-kpis">
-            <div className="adm308-kpi"><b>{kpi329(stats.promoters)}</b><span>Promoters</span></div>
-            <div className="adm308-kpi"><b>{kpi329(stats.liveCamps)}</b><span>Live campaigns</span></div>
-            <div className="adm308-kpi"><b>{kpi329(stats.pendingApps)}</b><span>Applications waiting</span></div>
-            <div className="adm308-kpi"><b>{kpi329(stats.pendingProofs)}</b><span>Proofs to review</span></div>
-            <div className="adm308-kpi"><b>{kpi329(stats.pendingPayoutCount)}</b><span>Payouts waiting</span></div>
-            <div className="adm308-kpi"><b>{kpiMoney329(stats.pendingPayoutCents)}</b><span>Payout pending total</span></div>
-            <div className="adm308-kpi"><b>{kpiMoney329(stats.paidTotal)}</b><span>Paid out (receipts recorded)</span></div>
-            <div className="adm308-kpi"><b>{stats.openTickets === null && stats.openDisputes === null ? "—" : stats.openTickets === null || stats.openDisputes === null ? `${(stats.openTickets || 0) + (stats.openDisputes || 0)}+?` : stats.openTickets + stats.openDisputes}</b><span>Open tickets + disputes{stats.openTickets === null || stats.openDisputes === null ? " (+? = one count unknown / একটা হিসাব অজানা)" : ""}</span></div>
+            <div className="adm308-kpi"><b>{kpi329(stats.promoters)}</b>{" "}<span>Promoters</span></div>
+            <div className="adm308-kpi"><b>{kpi329(stats.liveCamps)}</b>{" "}<span>Live campaigns</span></div>
+            <div className="adm308-kpi"><b>{kpi329(stats.pendingApps)}</b>{" "}<span>Applications waiting</span></div>
+            <div className="adm308-kpi"><b>{kpi329(stats.pendingProofs)}</b>{" "}<span>Proofs to review</span></div>
+            <div className="adm308-kpi"><b>{kpi329(stats.pendingPayoutCount)}</b>{" "}<span>Payouts waiting</span></div>
+            <div className="adm308-kpi"><b>{kpiMoney329(stats.pendingPayoutCents)}</b>{" "}<span>Payout pending total</span></div>
+            <div className="adm308-kpi"><b>{kpiMoney329(stats.paidTotal)}</b>{" "}<span>Paid out (receipts recorded)</span></div>
+            <div className="adm308-kpi"><b>{stats.openTickets === null && stats.openDisputes === null ? "—" : stats.openTickets === null || stats.openDisputes === null ? `${(stats.openTickets || 0) + (stats.openDisputes || 0)}+?` : stats.openTickets + stats.openDisputes}</b>{" "}<span>Open tickets + disputes{stats.openTickets === null || stats.openDisputes === null ? " (+? = one count unknown / একটা হিসাব অজানা)" : ""}</span></div>
           </div>
           {/* i339 (1.2) needs-me-now triage: oldest actionable items of
               every waiting queue, sorted age × recorded money. Tap a
@@ -3001,13 +3040,7 @@ export default function P() {
                   && pageMeta329.orders?.loaded && !pageMeta329.orders?.hasMore;
                 return <div className="adm308-kpi"><b>{recComplete402r19
                   ? money308(rec402.orderCapCents) : "—"}</b>
-                  <span>Actual order cap commitments ({ord402.length} orders vs {sel402} selected
-                  {recComplete402r19
-                    ? rec402.mismatch ? " ⚠️ mismatch — inspect / মিলছে না" : " ✔"
-                    : " · partial — verdict unknown / আংশিক, রায় অজানা"})
-                  · uncommitted {recComplete402r19 ? money308(rec402.uncommittedCents) : "—"}
-                  {!pageMeta329.orders?.loaded || pageMeta329.orders?.hasMore
-                    ? " — orders not fully loaded" : ""}</span></div>; })()}
+                  <span>{`Actual order cap commitments (${ord402.length} orders vs ${sel402} selected${recComplete402r19 ? rec402.mismatch ? " ⚠️ mismatch — inspect / মিলছে না" : " ✔" : " · partial — verdict unknown / আংশিক, রায় অজানা"}) · uncommitted ${recComplete402r19 ? money308(rec402.uncommittedCents) : "—"}${!pageMeta329.orders?.loaded || pageMeta329.orders?.hasMore ? " — orders not fully loaded" : ""}`}</span></div>; })()}
               <div className="adm308-kpi"><b>{liabShow362 && liabShow362.disputedCents !== null ? money308(liabShow362.disputedCents) : "—"}</b>
                 <span>Disputed (at stake, not in Σ owed) / Disputed (মোট দায়ে নেই)</span></div>
             </div>
@@ -3025,7 +3058,7 @@ export default function P() {
                 {rc402r14.paidDrift ? <p className="adm324-warn" role="alert">
                   ⚠️ Reconciliation: payout paid − orders paid = {money308(rc402r14.paidDrift)} — paid drift, inspect before paying. / Paid হিসাব মিলছে না — পেমেন্টের আগে দেখুন।</p> : null}
                 {rc402r14.coverageAfterCap !== null && <p className={rc402r14.coverageAfterCap < 0 ? "adm324-warn" : "adm308-muted"} role={rc402r14.coverageAfterCap < 0 ? "alert" : undefined}>
-                  Coverage after committed cap exposure: {money308(rc402r14.coverageAfterCap)}{rc402r14.coverageAfterCap < 0 ? " ⚠️ cap exposure exceeds coverage / cap exposure coverage-এর বেশি" : ""}</p>}
+                  {`Coverage after committed cap exposure: ${money308(rc402r14.coverageAfterCap)}${rc402r14.coverageAfterCap < 0 ? " ⚠️ cap exposure exceeds coverage / cap exposure coverage-এর বেশি" : ""}`}</p>}
               </>; })()}
             {!!liabShow362?.overReservedCents && <p className="adm324-warn" role="alert">
               ⚠️ Reserved exceeds available gross by {money308(liabShow362.overReservedCents)} — payout requests claim more than approved orders prove. Investigate before paying.
@@ -3095,7 +3128,7 @@ export default function P() {
                 <div className="adm308-kpis" style={{ marginBottom: 8 }}>
                   {rows.map(([label, key, isMoney]) => (
                     <div className="adm308-kpi" key={key}><b>{!money345 || money345[key] === null || money345[key] === undefined
-                      ? "—" : isMoney ? money308(money345[key]!) : money345[key]!.toLocaleString("en-US")}</b><span>{label}</span></div>))}
+                      ? "—" : isMoney ? money308(money345[key]!) : money345[key]!.toLocaleString("en-US")}</b>{" "}<span>{label}</span></div>))}
                 </div></div>))}
           </details>
           {/* i385 legacy cents backfill: dry-run report first (no
@@ -3584,16 +3617,16 @@ export default function P() {
         {tab === "orders" && <div className="panel"><h3>Orders &amp; proof review</h3>
           {/* i368 orders totals: aggregate truth (all orders) + loaded-page sums, labelled */}
           <div className="adm308-kpis">
-            <div className="adm308-kpi"><b>{money345?.ordersAll != null ? money345.ordersAll.toLocaleString("en-US") : "—"}</b><span>All orders / সব অর্ডার</span></div>
-            <div className="adm308-kpi"><b>{money345?.ordersAmount != null ? money308(money345.ordersAmount) : "—"}</b><span>All orders amount / মোট টাকা</span></div>
-            <div className="adm308-kpi"><b>{money345?.ordersPaid != null ? money308(money345.ordersPaid) : "—"}</b><span>All orders paid / পেইড</span></div>
-            <div className="adm308-kpi"><b>{money345?.ordersRemaining != null ? money308(money345.ordersRemaining) : "—"}</b><span>All orders remaining / বাকি</span></div>
-            <div className="adm308-kpi"><b>{money345?.proofWaiting != null ? money345.proofWaiting.toLocaleString("en-US") : "—"}</b><span>Proof waiting / প্রমাণ অপেক্ষায়</span></div>
-            <div className="adm308-kpi"><b>{money345?.ordersViews != null ? money345.ordersViews.toLocaleString("en-US") : "—"}</b><span>Counted views (all) / মোট ভিউ</span></div>
-            <div className="adm308-kpi"><b>{orders.length.toLocaleString("en-US")}{pageMeta329.orders?.total != null ? ` / ${pageMeta329.orders.total.toLocaleString("en-US")}` : ""}</b><span>Loaded orders{pageMeta329.orders?.hasMore ? " (truncated)" : ""} / লোড করা</span></div>
-            <div className="adm308-kpi"><b>{money308(orders.reduce((s, o) => s + centsOf250(o), 0))}</b><span>Loaded amount / লোড করা টাকা</span></div>
-            <div className="adm308-kpi"><b>{money308(orders.reduce((s, o) => s + (o.paidCents311 || 0), 0))}</b><span>Loaded paid / লোড করা পেইড</span></div>
-            <div className="adm308-kpi"><b>{money308(orders.reduce((s, o) => s + Math.max(0, centsOf250(o) - (o.paidCents311 || 0)), 0))}</b><span>Loaded remaining / লোড করা বাকি</span></div>
+            <div className="adm308-kpi"><b>{money345?.ordersAll != null ? money345.ordersAll.toLocaleString("en-US") : "—"}</b>{" "}<span>All orders / সব অর্ডার</span></div>
+            <div className="adm308-kpi"><b>{money345?.ordersAmount != null ? money308(money345.ordersAmount) : "—"}</b>{" "}<span>All orders amount / মোট টাকা</span></div>
+            <div className="adm308-kpi"><b>{money345?.ordersPaid != null ? money308(money345.ordersPaid) : "—"}</b>{" "}<span>All orders paid / পেইড</span></div>
+            <div className="adm308-kpi"><b>{money345?.ordersRemaining != null ? money308(money345.ordersRemaining) : "—"}</b>{" "}<span>All orders remaining / বাকি</span></div>
+            <div className="adm308-kpi"><b>{money345?.proofWaiting != null ? money345.proofWaiting.toLocaleString("en-US") : "—"}</b>{" "}<span>Proof waiting / প্রমাণ অপেক্ষায়</span></div>
+            <div className="adm308-kpi"><b>{money345?.ordersViews != null ? money345.ordersViews.toLocaleString("en-US") : "—"}</b>{" "}<span>Counted views (all) / মোট ভিউ</span></div>
+            <div className="adm308-kpi"><b>{orders.length.toLocaleString("en-US")}{pageMeta329.orders?.total != null ? ` / ${pageMeta329.orders.total.toLocaleString("en-US")}` : ""}</b>{" "}<span>Loaded orders{pageMeta329.orders?.hasMore ? " (truncated)" : ""} / লোড করা</span></div>
+            <div className="adm308-kpi"><b>{money308(orders.reduce((s, o) => s + centsOf250(o), 0))}</b>{" "}<span>Loaded amount / লোড করা টাকা</span></div>
+            <div className="adm308-kpi"><b>{money308(orders.reduce((s, o) => s + (o.paidCents311 || 0), 0))}</b>{" "}<span>Loaded paid / লোড করা পেইড</span></div>
+            <div className="adm308-kpi"><b>{money308(orders.reduce((s, o) => s + Math.max(0, centsOf250(o) - (o.paidCents311 || 0)), 0))}</b>{" "}<span>Loaded remaining / লোড করা বাকি</span></div>
           </div>
           <div className="adm308-acts">
             <button className="btn btn-ghost" disabled={!!busy || offline329} onClick={async () => {
@@ -3788,9 +3821,15 @@ export default function P() {
                           === proofFingerprint378(corr324[o.id].link.trim())); // i378 variants too
                       if (dupCorr362.length && !await confirm309(`⚠️ This correction link is already the proof on ${dupCorr362.length} other loaded order(s): ${dupCorr362.map((x) => x.id).join(", ")}. One post must not be paid twice. Order amount ${money308(centsOf250(o))} · cap ${capCents309 > 0 ? money308(capCents309) : "unknown"} · already paid ${money308(paidCents311)}. Correct anyway? / এই লিংক অন্য অর্ডারের প্রমাণ — তবু সংশোধন করবেন?`)) return; // i362 dup guard; i402r19 amounts
                       if (proofFingerprintWeak379(corr324[o.id].link.trim()) && !await confirm309(`⚠️ Correction link is a shortlink / has no post id — long-form duplicate would not auto-block. Order amount ${money308(centsOf250(o))}. Correct anyway? / সংশোধনের লিংক shortlink — তবু সংশোধন করবেন?`)) return; // i379
-                      if (!await confirm309(`Correct the frozen proof link? The old version + your reason stay in history and this is audited.\nOrder amount ${money308(centsOf250(o))} · cap ${capCents309 > 0 ? money308(capCents309) : "unknown"} · already paid ${money308(paidCents311)} · counted views ${(o.countedViews || 0).toLocaleString("en-US")}.\n/ Frozen প্রমাণ সংশোধন করবেন?`)) return; // i402r19
+                      if (!await confirm309(`Correct the frozen proof link onto a NEW post? Counted views ${(o.countedViews || 0).toLocaleString("en-US")} and amount ${money308(centsOf250(o))} RESET to 0 — the new post must be re-verified before any money. Already paid ${money308(paidCents311)} stays on record. Cap ${capCents309 > 0 ? money308(capCents309) : "unknown"}. Old version + reason stay in history, audited.\n/ নতুন পোস্টে সংশোধন — views/amount 0 হয়ে আবার যাচাই লাগবে।`)) return; // i402r19+i402r27 P9
+                      let paidAck402r27 = "";
+                      if (paidCents311 > 0) { // i402r27 paid = typed ack naming paid amount
+                        const typed402r27 = await prompt397(`⚠️ This order already PAID ${money308(paidCents311)} (amount ${money308(centsOf250(o))} · views ${(o.countedViews || 0).toLocaleString("en-US")}). Correcting resets views/amount to 0 for re-verification; paid money stays recorded.\nType RESET ${(paidCents311 / 100).toFixed(2)} to continue / চালাতে RESET ${(paidCents311 / 100).toFixed(2)} লিখুন:`, "");
+                        if (!typed402r27 || typed402r27.trim() !== `RESET ${(paidCents311 / 100).toFixed(2)}`) return;
+                        paidAck402r27 = typed402r27.trim();
+                      }
                       act("order.proof.correct324", o.id,
-                        () => withDupOverride377((dupReason377) => adminCorrectProof324(o.id, corr324[o.id].link, corr324[o.id].reason, dupReason377), prompt397), // i377 registry
+                        () => withDupOverride377((dupReason377) => adminCorrectProof324(o.id, corr324[o.id].link, corr324[o.id].reason, dupReason377, paidAck402r27), prompt397), // i377 registry; i402r27 P9 ack
                         undefined, cutSafe384(corr324[o.id].reason.trim(), 300)); }}>
                     🔒 Correct frozen proof / frozen প্রমাণ সংশোধন</button>
                 </div>
@@ -3884,7 +3923,8 @@ export default function P() {
                       () => decideExtension308(o, idx, true, { newDate: e.newDate, at: e.at }),
                       { uid: o.creatorUid, icon: "⏳", text: `Deadline extended to ${e.newDate} for "${o.campaignTitle || o.title}".`, href: "/dashboard/my-work?view=orders" }); }}>Confirm extension</button>
                     <button className="btn btn-ghost" disabled={!!busy} onClick={async () => { if (!await confirm309(`Decline extension to ${e.newDate} — "${o.campaignTitle || o.title}"? Deadline stays ${o.deliveryDate || "—"} · amount ${money308(centsOf250(o))}.\n/ Extension decline করবেন?`)) return; act("order.extension.decline", o.id,
-                      () => decideExtension308(o, idx, false, { newDate: e.newDate, at: e.at })); }}>Decline</button>
+                      () => decideExtension308(o, idx, false, { newDate: e.newDate, at: e.at }),
+                      { uid: o.creatorUid, icon: "⏳", text: `Your extension request to ${e.newDate} for "${o.campaignTitle || o.title}" was declined — deadline stays ${o.deliveryDate || "as set"}.`, href: "/dashboard/my-work?view=orders" }); }}>Decline</button>
                   </div></div>;
               })}
               {o.cancelRequestStatus === "requested" && <div className="adm308-muted" style={{ marginTop: 8 }}>
@@ -3895,7 +3935,8 @@ export default function P() {
                     () => decideCancel308(o, true),
                     { uid: o.creatorUid, icon: "🚫", text: `Your order "${o.campaignTitle || o.title}" was cancelled.`, href: "/dashboard/my-work?view=orders" }); }}>Approve cancel</button>
                   <button className="btn btn-ghost" disabled={!!busy} onClick={async () => { if (!await confirm309(`Reject cancellation — "${o.campaignTitle || o.title}"? Order stays open · amount ${money308(centsOf250(o))} · already paid ${money308(paidCents311)}.\n/ Cancel reject করবেন?`)) return; act("order.cancel.reject", o.id,
-                    () => decideCancel308(o, false)); }}>Reject cancel</button>
+                    () => decideCancel308(o, false),
+                    { uid: o.creatorUid, icon: "🚫", text: `Your cancellation request for "${o.campaignTitle || o.title}" was declined — the order stays open.`, href: "/dashboard/my-work?view=orders" }); }}>Reject cancel</button>
                 </div></div>}
               {!paid && <>
                 <div className="adm308-form" style={{ marginTop: 12 }}>
@@ -4005,21 +4046,21 @@ export default function P() {
 
         {tab === "payouts" && <div className="panel"><h3>Payout requests</h3>
           <div className="adm308-kpis">
-            <div className="adm308-kpi"><b>{kpi329(stats.pendingPayoutCount)}</b><span>Waiting</span></div>
-            <div className="adm308-kpi"><b>{kpiMoney329(stats.pendingPayoutCents)}</b><span>Pending total</span></div>
-            <div className="adm308-kpi"><b>{kpiMoney329(stats.paidTotal)}</b><span>Paid (receipts recorded)</span></div>
-            <div className="adm308-kpi"><b>{kpi329(pageMeta329.payouts?.total ?? null)}</b><span>All requests</span></div>
+            <div className="adm308-kpi"><b>{kpi329(stats.pendingPayoutCount)}</b>{" "}<span>Waiting</span></div>
+            <div className="adm308-kpi"><b>{kpiMoney329(stats.pendingPayoutCents)}</b>{" "}<span>Pending total</span></div>
+            <div className="adm308-kpi"><b>{kpiMoney329(stats.paidTotal)}</b>{" "}<span>Paid (receipts recorded)</span></div>
+            <div className="adm308-kpi"><b>{kpi329(pageMeta329.payouts?.total ?? null)}</b>{" "}<span>All requests</span></div>
             {/* i368 failed + method pending/paid (aggregates, all requests) */}
-            <div className="adm308-kpi"><b>{money345?.payoutFailed != null ? money345.payoutFailed.toLocaleString("en-US") : "—"}</b><span>Failed payouts / Failed সংখ্যা</span></div>
-            <div className="adm308-kpi"><b>{money345?.payoutFailedGross != null ? money308(money345.payoutFailedGross) : "—"}</b><span>Failed gross / Failed মোট</span></div>
-            <div className="adm308-kpi"><b>{money345?.payoutFailedPaid != null ? money308(money345.payoutFailedPaid) : "—"}</b><span>Failed: already sent / Failed-এ পাঠানো</span></div>
-            <div className="adm308-kpi"><b>{money345?.payoutFailedReturned != null ? money308(money345.payoutFailedReturned) : "—"}</b><span>Failed: returned / ফেরত গেছে</span></div>
-            <div className="adm308-kpi"><b>{money345?.bkashPending != null ? money308(money345.bkashPending) : "—"}</b><span>bKash pending</span></div>
-            <div className="adm308-kpi"><b>{money345?.nagadPending != null ? money308(money345.nagadPending) : "—"}</b><span>Nagad pending</span></div>
-            <div className="adm308-kpi"><b>{money345?.binancePending != null ? money308(money345.binancePending) : "—"}</b><span>Binance pending</span></div>
-            <div className="adm308-kpi"><b>{money345?.bkashPaid != null ? money308(money345.bkashPaid) : "—"}</b><span>bKash paid</span></div>
-            <div className="adm308-kpi"><b>{money345?.nagadPaid != null ? money308(money345.nagadPaid) : "—"}</b><span>Nagad paid</span></div>
-            <div className="adm308-kpi"><b>{money345?.binancePaid != null ? money308(money345.binancePaid) : "—"}</b><span>Binance paid</span></div>
+            <div className="adm308-kpi"><b>{money345?.payoutFailed != null ? money345.payoutFailed.toLocaleString("en-US") : "—"}</b>{" "}<span>Failed payouts / Failed সংখ্যা</span></div>
+            <div className="adm308-kpi"><b>{money345?.payoutFailedGross != null ? money308(money345.payoutFailedGross) : "—"}</b>{" "}<span>Failed gross / Failed মোট</span></div>
+            <div className="adm308-kpi"><b>{money345?.payoutFailedPaid != null ? money308(money345.payoutFailedPaid) : "—"}</b>{" "}<span>Failed: already sent / Failed-এ পাঠানো</span></div>
+            <div className="adm308-kpi"><b>{money345?.payoutFailedReturned != null ? money308(money345.payoutFailedReturned) : "—"}</b>{" "}<span>Failed: returned / ফেরত গেছে</span></div>
+            <div className="adm308-kpi"><b>{money345?.bkashPending != null ? money308(money345.bkashPending) : "—"}</b>{" "}<span>bKash pending</span></div>
+            <div className="adm308-kpi"><b>{money345?.nagadPending != null ? money308(money345.nagadPending) : "—"}</b>{" "}<span>Nagad pending</span></div>
+            <div className="adm308-kpi"><b>{money345?.binancePending != null ? money308(money345.binancePending) : "—"}</b>{" "}<span>Binance pending</span></div>
+            <div className="adm308-kpi"><b>{money345?.bkashPaid != null ? money308(money345.bkashPaid) : "—"}</b>{" "}<span>bKash paid</span></div>
+            <div className="adm308-kpi"><b>{money345?.nagadPaid != null ? money308(money345.nagadPaid) : "—"}</b>{" "}<span>Nagad paid</span></div>
+            <div className="adm308-kpi"><b>{money345?.binancePaid != null ? money308(money345.binancePaid) : "—"}</b>{" "}<span>Binance paid</span></div>
             {/* i368 BDT paid from loaded receipts only (nested receipts cannot aggregate) */}
             <div className="adm308-kpi"><b>{bdtEcho322(payouts.reduce((s, p) => s + (p.receipts322 || []).filter((r) => r.method !== "Binance").reduce((x, r) => x + r.bdtPaisa, 0), 0))}</b>
               <span>BDT paid, loaded receipts ({payouts.length}{pageMeta329.payouts?.total != null ? `/${pageMeta329.payouts.total}` : ""}{pageMeta329.payouts?.hasMore ? ", truncated — Load more" : ""}) / টাকা পেইড (লোড করা রসিদ)</span></div>
