@@ -8054,3 +8054,49 @@ html[data-theme="dark"] .ifto58-composer .ifto194-mic{color:#a8b3c7}
 .tab328 a{min-width:0}
 .tab328 a .tab328-ico{width:min(56px,100%)}
 @media(pointer:coarse){.camp403-apply{min-height:44px}}
+
+/* i402 Sample 2 row card (owner Lumera reference): logo left soft tile,
+   middle title/sub/rate/meta, right Details over lime Apply.
+   Mobile exactly sample; desktop two-column rows. */
+.grid3:has(>.camp404){display:grid;grid-template-columns:1fr;gap:14px;max-width:940px;margin:0 auto;align-items:start}
+@media(min-width:1180px){.grid3:has(>.camp404){grid-template-columns:1fr 1fr;max-width:1180px}}
+.camp404{display:grid;grid-template-columns:104px minmax(0,1fr) 132px;gap:16px;align-items:center;height:auto;align-self:start;background:#fffdf9;border:1px solid #f0e7d8;border-radius:18px;padding:16px 18px;box-shadow:0 2px 12px rgba(98,23,238,.06)}
+.camp404-logo{width:104px;height:104px;border-radius:16px;background:linear-gradient(145deg,#f7f2ff,#fdf6ec);border:1px solid #f0e7d8;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.camp404-logo img{max-width:88%;max-height:78%;width:auto;height:auto;object-fit:contain;display:block}
+.camp404-logo b{font-size:38px;color:#6217ee;font-weight:800}
+.camp404-main{min-width:0}
+.camp404-title{margin:0;font-size:19px!important;line-height:1.2!important;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.camp404-title a{color:#2a1065!important;text-decoration:none}
+.camp404-sub{margin:3px 0 0;color:#5b5470;font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.camp404-rate{margin:8px 0 0;color:#2a1065}
+.camp404-rate b{font-size:21px;font-weight:800}
+.camp404-rate small{color:#5b5470;font-size:12.5px}
+.camp404-max{color:#5b5470;font-size:12.5px}
+.camp404-meta{margin:7px 0 0;display:flex;flex-wrap:wrap;gap:4px 10px;color:#5b5470;font-size:12.5px}
+.camp404-status.green{color:#15803d;font-weight:700}
+.camp404-status.gray{color:#64748b;font-weight:700}
+.camp404-actions{display:flex;flex-direction:column;align-items:stretch;gap:12px}
+.camp404-toprow{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.camp404-details{color:#2a1065;font-weight:700;font-size:14.5px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap;padding:6px 2px}
+.camp404-heart{width:28px;height:28px;border-radius:50%;background:#f7f5ff;color:#6217ee;border:1px solid #eee9fb;cursor:pointer}
+.camp404-apply{min-height:46px;border-radius:999px;background:#a3d635!important;color:#1c2b05!important;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;text-decoration:none;border:0;cursor:pointer;padding:0 18px}
+.camp404-apply:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:640px){
+ .grid3:has(>.camp404){gap:12px}
+ .camp404{grid-template-columns:76px minmax(0,1fr) 96px;gap:12px;padding:13px 14px;border-radius:16px}
+ .camp404-logo{width:76px;height:92px;border-radius:14px}
+ .camp404-title{font-size:16.5px!important}
+ .camp404-sub{font-size:12.5px}
+ .camp404-rate b{font-size:18px}
+ .camp404-rate small,.camp404-max{font-size:11px}
+ .camp404-meta{font-size:11px;gap:3px 7px}
+ .camp404-details{font-size:13.5px}
+ .camp404-apply{min-height:44px;font-size:14px;padding:0 10px}
+}
+@media(max-width:380px){
+ .camp404{grid-template-columns:64px minmax(0,1fr) 88px;gap:10px;padding:12px}
+ .camp404-logo{width:64px;height:84px}
+ .camp404-title{font-size:15.5px!important}
+}
+.grid74:has(>.camp404){display:grid;grid-template-columns:1fr;gap:14px;max-width:940px;margin:0 auto;align-items:start}
+@media(min-width:1180px){.grid74:has(>.camp404){grid-template-columns:1fr 1fr;max-width:1180px}}

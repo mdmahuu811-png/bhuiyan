@@ -280,44 +280,39 @@ export function CampaignCard({ c, saved, onSave, applied }: { c: Campaign; saved
   const logoRaw402 = String(c.assetPack?.logoLink || "").trim();
   const logo402 = /^https:\/\/[^\s"'<>\\]+$/.test(logoRaw402) || /^\/logos\/[A-Za-z0-9._-]+$/.test(logoRaw402) ? logoRaw402 : "";
   const [logoErr402, setLogoErr402] = useState(false); // i402 broken/blank logo falls back to monogram, never empty hero
+  const title404 = c.id === "demo-c1" ? t("camp1t63") : c.id === "demo-c2" ? t("camp2t63") : c.id === "demo-c3" ? t("camp3t63") : c.title;
   return (
-    <article className="card camp camp402 camp402a camp403" style={{ position: "relative" }}>
-      {/* i402 owner: Variant A reference, natural realistic mobile-first.
-          Deep purple hero, brand logo seated large right with soft fade,
-          category pill + white title/subtitle, clean white rate row. */}
-      <div className="camp403-hero">
+    <article className="card camp camp404" style={{ position: "relative" }}>
+      {/* i402 owner Sample 2 (Lumera row): logo left in soft tile,
+          title/subtitle/rate/meta middle, Details + Apply right.
+          Mobile exactly like sample; desktop two-column rows. */}
+      <div className="camp404-logo" aria-hidden="true">
         {logo402 && !logoErr402
-          ? <img className="camp403-logo" src={logo402} alt="" aria-hidden="true" loading="eager" onError={() => setLogoErr402(true)} />
-          : <b className="camp403-mono" aria-hidden="true">{String(c.brand||c.title||"I").trim().slice(0,1).toUpperCase()}</b>}
-        <div className="camp403-fade" aria-hidden="true" />
-        <div className="camp403-top">
-          <span className="camp403-cat">{c.category ? (catKey63ui[c.category] ? t(catKey63ui[c.category]) : c.category) : t("catSports63")}</span>
-          <span className="camp403-topright">
-            {!sample217 && !closed && slots > 0 && <span className="camp403-spots"><i />{slots} {t("slots109")}</span>}
-            {onSave && <button type="button" className="save397 camp403-heart" aria-pressed={!!saved} aria-label={saved ? t("unsaveCreator") : t("saveCreator")} onClick={onSave}>{saved ? "♥" : "♡"}</button>}
-          </span>
-        </div>
-        <h3 className="camp403-title"><Link href={`/campaigns/${encodeURIComponent(c.id)}`}>{c.id === "demo-c1" ? t("camp1t63") : c.id === "demo-c2" ? t("camp2t63") : c.id === "demo-c3" ? t("camp3t63") : c.title}</Link></h3>
-        <p className="camp403-desc">{c.id === "demo-c1" ? t("camp1d63") : c.id === "demo-c2" ? t("camp2d63") : c.id === "demo-c3" ? t("camp3d63") : c.desc}</p>
+          ? <img src={logo402} alt="" loading="eager" onError={() => setLogoErr402(true)} />
+          : <b>{String(c.brand||c.title||"I").trim().slice(0,1).toUpperCase()}</b>}
       </div>
-      <div className="camp403-body">
-        <div className="camp403-rate-row">
-          <span className="camp403-rate"><b>${fmt107(campaignRate(c))}</b><small> {t("perMillion")}</small></span>
-          {!sample217 && <span className="camp403-meta">{t("max109")} <b>${fmt107(maxPer)}</b></span>}
-          {!sample217 && <span className="camp403-meta"><LineIcon name="clock" size={14} />{endShort109 ? `${t("ends94")} ${endShort109}` : t("overdue87")}</span>}
-          {sample217
-            ? <button type="button" className="btn camp403-apply" disabled aria-label={t("apply")}>{t("apply")} →</button>
-            : applied
-            ? <button type="button" className="btn camp403-apply" disabled>{t("applied84")}</button>
-            : closed || slots === 0
-              ? <button type="button" className="btn camp403-apply" disabled>{closed ? t("campaignClosed") : t("full84")}</button>
-              : <Link href={`/campaigns/${encodeURIComponent(c.id)}/apply`} className="btn camp403-apply">{t("apply")} →</Link>}
-        </div>
-        <p className="camp403-foot">
-          <b>{c.brand || c.title}</b>
-          {!sample217 && dLeft109 >= 0 && <span className="camp403-days">{dLeft109}{t("dLeft109")}</span>}
-          <span className={closed || slots === 0 ? "camp403-status gray" : "camp403-status green"}>{closed ? t("campaignClosed") : slots === 0 ? t("full84") : t("active84")}</span>
+      <div className="camp404-main">
+        <h3 className="camp404-title"><Link href={`/campaigns/${encodeURIComponent(c.id)}`}>{c.brand || title404}</Link></h3>
+        <p className="camp404-sub">{title404}</p>
+        <p className="camp404-rate"><b>${fmt107(campaignRate(c))}</b><small> {t("perMillion")}</small>{!sample217 && <span className="camp404-max"> · {t("max109")} ${fmt107(maxPer)}</span>}</p>
+        <p className="camp404-meta">
+          {!sample217 && !closed && slots > 0 && <span>{slots} {t("slots109")}</span>}
+          {!sample217 && <span>{endShort109 ? `${t("ends94")} ${endShort109}` : t("overdue87")}{dLeft109 >= 0 ? ` · ${dLeft109}${t("dLeft109")}` : ""}</span>}
+          <span className={closed || slots === 0 ? "camp404-status gray" : "camp404-status green"}>{sample217 ? t("sampleCampaign402") : closed ? t("campaignClosed") : slots === 0 ? t("full84") : t("active84")}</span>
         </p>
+      </div>
+      <div className="camp404-actions">
+        <span className="camp404-toprow">
+          <Link className="camp404-details" href={`/campaigns/${encodeURIComponent(c.id)}`}>{t("details404")} <span aria-hidden="true">›</span></Link>
+          {onSave && <button type="button" className="save397 camp404-heart" aria-pressed={!!saved} aria-label={saved ? t("unsaveCreator") : t("saveCreator")} onClick={onSave}>{saved ? "♥" : "♡"}</button>}
+        </span>
+        {sample217
+          ? <button type="button" className="btn camp404-apply" disabled aria-label={t("apply")}>{t("apply")}</button>
+          : applied
+          ? <button type="button" className="btn camp404-apply" disabled>{t("applied84")}</button>
+          : closed || slots === 0
+            ? <button type="button" className="btn camp404-apply" disabled>{closed ? t("campaignClosed") : t("full84")}</button>
+            : <Link href={`/campaigns/${encodeURIComponent(c.id)}/apply`} className="btn camp404-apply">{t("apply")}</Link>}
       </div>
     </article>
   );

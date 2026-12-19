@@ -1697,3 +1697,12 @@ const extra395: Record<string, Record<string,string>> = {
  ne:{loginApply395:"Apply गर्न log in गर्नुहोस्",noCamp395:"यी filter सँग कुनै campaign मिलेन"},
 };
 for (const l of Object.keys(extra395)) Object.assign(dict[l as Lang], extra395[l]);
+
+// i402 Sample 2 row card Details label (owner reference)
+const extra404: Record<string, Record<string,string>> = {
+ en:{details404:"Details",sampleCampaign402:"Sample campaign"},
+ bn:{details404:"Details",sampleCampaign402:"Sample campaign"},
+ hi:{details404:"Details",sampleCampaign402:"Sample campaign"},
+ ne:{details404:"Details",sampleCampaign402:"Sample campaign"},
+};
+for (const l of Object.keys(extra404)) Object.assign(dict[l as Lang], extra404[l]);
