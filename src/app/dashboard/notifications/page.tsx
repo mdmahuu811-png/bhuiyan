@@ -42,9 +42,19 @@ export default function P() {
     (async () => { setAlertsLoading394(true);
       const [saved, cr, ca] = await Promise.all([fetchSavedSearches(user.uid), fetchCreators(), fetchCampaigns()]);
       setAlertsLoading394(false); if (!alive275) return; // i275 stale account alerts discarded
-      if (saved.length) {
-        setAlertsLive(true);
-        setAlerts(saved.map((s) => { const m = matchSavedSearch(s, cr.items, ca.items); return { s, creators: m.creators.length, campaigns: m.campaigns.length }; }));
+      // i402 merge: this account's device-saved searches (Firestore save may
+      // have failed) show alongside synced ones, deduped by payload; another
+      // account's local list is never read (uid-scoped key).
+      let device402: SavedSearch[] = [];
+      try { const raw402 = JSON.parse(localStorage.getItem(`bhuiyan-saved-searches:${user.uid}`) || "[]") as Record<string, unknown>[];
+        device402 = raw402.map((d, i) => ({ id: "device-" + i, kind: String(d.kind || "creators"), q: String(d.q || ""),
+          cats: (d.cats as string[]) || [], plats: (d.plats as string[]) || [], locs: (d.locs as string[]) || [],
+          maxBudget: Number(d.maxBudget || 0), minFollowers: Number(d.minFollowers || 0), minViews: Number(d.minViews || 0) })); } catch { device402 = []; }
+      const sig402 = (s: SavedSearch) => JSON.stringify([s.kind, s.q, s.cats, s.plats, s.locs, s.maxBudget, s.minFollowers, s.minViews]);
+      const merged402 = [...saved, ...device402.filter((d) => !saved.some((s) => sig402(s) === sig402(d)))];
+      if (merged402.length) {
+        setAlertsLive(saved.length > 0);
+        setAlerts(merged402.map((s) => { const m = matchSavedSearch(s, cr.items, ca.items); return { s, creators: m.creators.length, campaigns: m.campaigns.length }; }));
       }
     })();
     return () => { alive275 = false; };
@@ -78,8 +88,8 @@ export default function P() {
   async function removeAlert(id: string) {
     const prev398 = alerts; setAlerts(alerts.filter((a) => a.s.id !== id));
     const forUid402 = uid402;
-    if (alertsLive) { try { await deleteSavedSearch(id); if (uidRef402.current === forUid402) setStatus394({msg:"Alert removed"}); } catch { if (uidRef402.current !== forUid402) return; setAlerts((v) => v.some((a) => a.s.id === id) ? v : [...prev398.filter((a) => a.s.id === id), ...v]); setStatus394({msg:"Could not remove — restored. Please try again.",err:true}); } } // overnight-local restore only removed alert, never next account list
-    else { try { const raw = JSON.parse(localStorage.getItem("bhuiyan-saved-searches") || "[]") as unknown[]; const idx = Number(id.replace("device-","")); if (!Number.isInteger(idx)) throw new Error("bad id"); localStorage.setItem("bhuiyan-saved-searches", JSON.stringify(raw.filter((_,i)=>i!==idx))); setStatus394({msg:"Alert removed"}); } catch { setAlerts(prev398); setStatus394({msg:"Could not remove — restored. Please try again.",err:true}); } } // i401 removed only when persisted
+    if (alertsLive && !id.startsWith("device-")) { try { await deleteSavedSearch(id); if (uidRef402.current === forUid402) setStatus394({msg:"Alert removed"}); } catch { if (uidRef402.current !== forUid402) return; setAlerts((v) => v.some((a) => a.s.id === id) ? v : [...prev398.filter((a) => a.s.id === id), ...v]); setStatus394({msg:"Could not remove — restored. Please try again.",err:true}); } } // overnight-local restore only removed alert, never next account list
+    else { try { const localKey402 = uid402 ? `bhuiyan-saved-searches:${uid402}` : "bhuiyan-saved-searches"; const raw = JSON.parse(localStorage.getItem(localKey402) || "[]") as unknown[]; const idx = Number(id.replace("device-","")); if (!Number.isInteger(idx)) throw new Error("bad id"); localStorage.setItem(localKey402, JSON.stringify(raw.filter((_,i)=>i!==idx))); setStatus394({msg:"Alert removed"}); } catch { setAlerts(prev398); setStatus394({msg:"Could not remove — restored. Please try again.",err:true}); } } // i401 removed only when persisted
   }
   const unread = notifs.filter((n) => !n.read).length;
   useEffect(() => { try { const nav = navigator as unknown as { setAppBadge?: (n?: number) => Promise<void>; clearAppBadge?: () => Promise<void> }; // i314 icon badge = unread inbox, cleared at zero

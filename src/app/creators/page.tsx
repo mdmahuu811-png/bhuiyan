@@ -43,7 +43,8 @@ function Directory() {
   const listRef = useRef<HTMLDivElement>(null);
   const first = useRef(true);
 
-  useEffect(() => { try { setRecent(JSON.parse(localStorage.getItem("bhuiyan-recent-searches") || "[]")); } catch {} }, []);
+  const recentKey402 = uid402 ? `bhuiyan-recent-searches:${uid402}` : "bhuiyan-recent-searches"; // i402 recent searches account-scoped, guest legacy key
+  useEffect(() => { try { const v = JSON.parse(localStorage.getItem(recentKey402) || "[]"); setRecent(Array.isArray(v) ? v.filter((x: unknown) => typeof x === "string") : []); } catch { setRecent([]); } }, [recentKey402]);
   useEffect(() => {
     fetchCreators().then(({ items, live }) => { setItems(items); setLive(live); })
       .catch(() => setErr(L250.err)) // i245 error is error, never demo-as-live
@@ -91,16 +92,18 @@ function Directory() {
   }, [items, q, recent, lang, t]);
   function pickSearch(v: string) {
     setQ(v); setPage(1); setSuggestOpen(false);
-    const next = [v, ...recent.filter((r) => r !== v)].slice(0, 6);
-    setRecent(next); localStorage.setItem("bhuiyan-recent-searches", JSON.stringify(next));
+    const cur402 = (() => { try { const v = JSON.parse(localStorage.getItem(recentKey402) || "[]"); return Array.isArray(v) ? v.filter((x: unknown) => typeof x === "string") : []; } catch { return []; } })(); // i402 stored truth for this account, never stale prior-account state
+    const next = [v, ...cur402.filter((r: string) => r !== v)].slice(0, 6);
+    setRecent(next); try { localStorage.setItem(recentKey402, JSON.stringify(next)); } catch {}
   }
   async function saveAlert() { // i398 was dead code (no button) + silent toast; now wired, deduped, inline
     if (alertBusy398) return; const forUid402 = uid402; setAlertBusy398(true); // overnight-local save-alert result applies only to the account that started it
     const payload = { q, cats, plats, locs: [] as string[], maxBudget: 0, minFollowers, minViews, kind: "creators" };
     try {
-      const cur = JSON.parse(localStorage.getItem("bhuiyan-saved-searches") || "[]");
+      const savedKey402 = forUid402 ? `bhuiyan-saved-searches:${forUid402}` : "bhuiyan-saved-searches"; // i402 saved searches account-scoped, guest legacy key
+      const cur = JSON.parse(localStorage.getItem(savedKey402) || "[]");
       const key = JSON.stringify(payload);
-      if (!cur.some((x: unknown) => JSON.stringify(x) === key)) localStorage.setItem("bhuiyan-saved-searches", JSON.stringify([...cur, payload]));
+      if (!cur.some((x: unknown) => JSON.stringify(x) === key)) localStorage.setItem(savedKey402, JSON.stringify([...cur, payload]));
       if (user) await saveSearchDoc(user.uid, payload);
       if (uidRef402.current === forUid402) setAlertNote398(t("searchSaved"));
     } catch { if (uidRef402.current === forUid402) setAlertNote398("Saved on this device — log in to sync alerts"); }

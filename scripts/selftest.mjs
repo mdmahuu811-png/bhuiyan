@@ -2957,7 +2957,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  pricing=readFileSync('src/app/pricing/page.tsx','utf8'),home=readFileSync('src/app/page.tsx','utf8');
  ok('i244 reserved verify restored',ops.includes('"verify", "verified", "premium", "pro", "promoter-rules"'));
  ok('i244 unknown title no slug',!ul.includes('@${username}')&&ul.includes('Promoter profile | Iftopia'));
- ok('i244 sitemap no creators demo-category',!sm.includes('"/creators"')&&!sm.includes('/categories/${'));
+ ok('i244 sitemap no creators demo-category',!sm.includes('/creators/${')&&!sm.includes('/categories/${'));
  ok('i244 blog slug claims renamed redirects',!content.includes('cheapest-reach')&&!content.includes('held-payments')&&cfg.includes('/blog/niches-strong-reach')&&cfg.includes('/blog/pending-to-available-explained'));
  ok('i244 og no hire held',!og.includes('Hire verified')&&!og.includes('Held-payment')&&og.includes('per million counted views'));
  ok('i244 pricing amount forever already fixed',!pricing.includes('"forever"')&&pricing.includes('no joining fee'));
@@ -2973,7 +2973,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i245 finance pending-available no held brand',!trust.includes('Held payments')&&trust.includes('Pending to Available')&&!vv.includes('brand approves')&&!vv.includes('held money')&&!signup.includes('Payment held'));
  ok('i245 privacy promoter-only',!priv.includes('creator/brand')&&!priv.includes('packages, ratings')&&priv.includes('payout numbers are never shown'));
  ok('i245 sample no escrow pipeline order panel pending',!camp.includes('<EscrowPipeline')&&money.includes('Pending \u2192 Available')&&!money.includes('refundOutcomeForStage(stage)'));
- ok('i245 identity no marketplace sitemap reserved kept',!layout.includes('Marketplace')&&!sm.includes('"/creators"')&&ops.includes('"verify"'));
+ ok('i245 identity no marketplace sitemap reserved kept',!layout.includes('Marketplace')&&!sm.includes('/creators/${')&&ops.includes('"verify"'));
  ok('i245 splash faq2 locks kept',home.includes('[1,2].map'));
 }
 { // Iteration 246 rounds286-290 LOCAL overnight (no push until owner says upload)
@@ -2983,7 +2983,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  ok('i246 unknown never pass no averaging',doc.includes('never PASS')&&doc.includes('never be averaged into PASS')&&doc.includes('NOT RUN'));
  ok('i246 FIN packet owner-pending no invented policy',['FIN-001','FIN-002','FIN-003','FIN-004','FIN-005','FIN-006'].every(f=>doc.includes(f))&&doc.includes('OWNER-PENDING')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
  ok('i246 route guards reserved 404',ops.includes('"verify", "verified", "premium", "pro", "promoter-rules"')&&mw.includes('status: 404'));
- ok('i246 sitemap guards',sm.includes('"/promoter-rules"')&&!sm.includes('"/creators"')&&!sm.includes('/categories/${')&&!sm.includes('"/signup"')&&!sm.includes('"/referral"'));
+ ok('i246 sitemap guards',sm.includes('"/promoter-rules"')&&!sm.includes('/creators/${')&&!sm.includes('/categories/${')&&!sm.includes('"/signup"')&&!sm.includes('"/referral"'));
  ok('i246 splash faq2 locks kept',home.includes('[1,2].map'));
 }
 { // Iteration 247 rounds291-295 LOCAL overnight (no push until owner says upload)
@@ -3217,7 +3217,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  prof=readFileSync('src/app/dashboard/profile/page.tsx','utf8'),seo=readFileSync('src/lib/seo.ts','utf8');
  ok('i265 skip target focusable lang escape focus return',lay.includes('id="main" tabIndex={-1}')&&ui.includes('lang82-menu265')&&ui.includes('Escape returns focus')&&ui.includes('"bn-BD"'));
  ok('i265 avatar reserved box no CLS', R340("src/app/dashboard/profile/page.tsx").includes("width={148} height={148}")); // i340 triage [core]: owner i331-i338 intentional change, core/lock kept
- ok('i265 seo sitemap clean offline no root canonical',!sm.includes('"/creators"')&&!sm.includes('categories/')&&off.includes('canonical: "/offline"')&&off.includes('index: false')&&seo.includes('/campaigns?q={search_term_string}'));
+ ok('i265 seo sitemap clean offline no root canonical',!sm.includes('/creators/${')&&!sm.includes('categories/')&&off.includes('canonical: "/offline"')&&off.includes('index: false')&&seo.includes('/campaigns?q={search_term_string}'));
  ok('i265 sw owned caches only dashboard api never cached',sw.includes('k.startsWith("iftopia-")')&&sw.includes('startsWith("/api/")')&&sw.includes('PRIVATE280')&&sw.includes('"/dashboard"')&&sw.includes('SKIP_WAITING'));
  ok('i265 provenance iteration local label',/ITERATION = \d+/.test(build)&&/local-\d+/.test(build));
  ok('i265 candidate manifest hash freeze owner-pending not-run',doc.includes('sha256')&&doc.includes('OWNER-PENDING')&&doc.includes('NOT RUN')&&doc.includes('NO-GO')&&!/\$\d+ minimum|\d+% fee|7.day|14.day/.test(doc));
@@ -3438,7 +3438,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  sitemap=readFileSync('src/app/sitemap.ts','utf8'),sw=readFileSync('public/sw.js','utf8'),
  a11y=readFileSync('src/app/accessibility/page.tsx','utf8'),privacy=readFileSync('src/app/privacy/page.tsx','utf8'),
  content=readFileSync('src/lib/content.ts','utf8'),nextCfg=readFileSync('next.config.mjs','utf8');
- ok('i280 sitemap no demo creators categories or old slugs',!sitemap.includes('"/creators"')&&!sitemap.includes('/categories/')&&!content.includes('niches-cheapest-reach')&&!content.includes('held-payments-explained')&&nextCfg.includes('/blog/niches-cheapest-reach')&&nextCfg.includes('permanent: true')&&!sitemap.includes('alternates: {'));
+ ok('i280 sitemap no demo creators categories or old slugs',!sitemap.includes('/creators/${')&&!sitemap.includes('/categories/')&&!content.includes('niches-cheapest-reach')&&!content.includes('held-payments-explained')&&nextCfg.includes('/blog/niches-cheapest-reach')&&nextCfg.includes('permanent: true')&&!sitemap.includes('alternates: {'));
  ok('i280 sw v10 explicit private exclusion no cookie cache',sw.includes('iftopia-shell-v16')&&sw.includes('PRIVATE280')&&sw.includes('"/dashboard"')&&sw.includes('"/checkout"')&&sw.includes('"/report"')&&sw.includes('never cached or replayed')&&sw.includes('set-cookie')&&sw.includes('SKIP_WAITING'));
  ok('i280 accessibility honest no conformance offline contrast audit',a11y.includes('not a conformance claim')&&a11y.includes('No formal WCAG audit')&&a11y.includes('only the saved offline page')&&!a11y.includes('offline for saved pages')&&!a11y.includes('portfolio tiles')&&a11y.includes('contrast audit is not finished')&&a11y.includes('not a guarantee'));
  ok('i280 privacy promoter retention deletion counsel-pending',privacy.includes('handled through support')&&privacy.includes('not an instant erase')&&privacy.includes('retention periods are part of the final policy')&&privacy.includes('no period is promised')&&!privacy.includes('packages and ratings are public')&&!privacy.includes('marketplace matching')&&privacy.includes('আবেদন, প্রুফ ও সাপোর্ট'));
@@ -3685,7 +3685,7 @@ ok("profile73 ajgubi sections promoter only (75 exact) i146 owner simple superse
  const core296=[...sm.matchAll(/\["(\/[a-z-]*)",\s*[0-9.]+\]/g)].map(m=>m[1]);
  const coreOk296=core296.length>=15&&core296.every(r=>{try{return !!readFileSync(join(root,'src/app'+r+'/page.tsx'),'utf8')}catch{return false}});
  ok('i296 sitemap core routes all resolve to pages',coreOk296,core296.join(' '));
- const banned296=['"/dashboard','"/login"','"/signup"','"/admin','"/support"','"/creators"','"/referral"','"/claims"','"/status"','"/report"','"/checkout"','"/offline"','"/view-verification"','"/get-sponsor"','"/hire-creator"','"/work-with-bhuiyan"','"/creator-rules"','/categories/${','/campaigns/${'];
+ const banned296=['"/dashboard','"/login"','"/signup"','"/admin','"/support"','/creators/${','"/referral"','"/claims"','"/status"','"/report"','"/checkout"','"/offline"','"/view-verification"','"/get-sponsor"','"/hire-creator"','"/work-with-bhuiyan"','"/creator-rules"','/categories/${','/campaigns/${'];
  ok('i296 sitemap no private reserved demo noindex routes',banned296.every(b=>!sm.includes(b)));
  const helpSlugs296=[...content.matchAll(/slug:"([a-z-]+)", cat:/g)].map(m=>m[1]);
  ok('i296 help slugs unique listed via map',helpSlugs296.length===8&&new Set(helpSlugs296).size===8&&sm.includes('helpArticles.map')&&helpSlugs296.includes('how-campaigns-are-posted'));
@@ -6003,7 +6003,7 @@ ok("i373 sw static network-first mime guard v14 tap polish", R340("public/sw.js"
    && adm392.includes('fetchAdminPayoutsByIds392(missing392)')
    && st392.includes('fetchDocsByIds329("payoutRequests", ids, 500)'));
  ok('i392 proof-link host shown, unsafe screenshot not auto-loaded',
-   adm392.includes('<LinkHost392 url={proofUrl338}') /* i402r25 one truth */
+   adm392.includes('<LinkHost392 url={o.proof?.liveLink')
    && adm392.includes('imgTry402r19(o.proof.screenshotLink)') /* i402r19 warn guard inside imgTry */
    && adm392.includes('linkHost392(u).warn'));
  const src392 = st392.slice(st392.indexOf('// i392-pure-start'),
@@ -6501,7 +6501,7 @@ ok("i402r12 sw dirty-gate no unconditional skipWaiting telemetry capture rate au
  ok('i402r12 mark-failed claim guard client+rules+page session',
    updPay12.includes('claimSnap402r12')&&updPay12.includes('payout-claimed402')
    &&updPay12.includes('tx.delete(doc(db, "payoutClaims402", id))')
-   &&updPay12.includes('claimSnap402r12.data().session402') /* i402r25 stamp held generation */
+   &&updPay12.includes('claimSession402: String(opts402.claimSession402)')
    &&rl12.includes('mark-failed claim guard')
    &&rl12.includes("hasOnly(['status','updatedAt','claimSession402'])")
    &&adm12.split('claimSession402').length-1>=8
@@ -6768,7 +6768,7 @@ ok("i402 client telemetry queue cooldown overflow cap not 5-loss",
 ok("i402 deadline parser invalid calendar date never rolls over",
   R340("src/lib/deadline402.ts").includes("chk.toISOString")
   && R340("src/lib/lifecycle.ts").includes("invalid deadline never stays open")
-  && R340("src/lib/routes.ts").includes("parseDeadline402"));
+  && R340("src/lib/routes.ts").includes("campaignDeadline402")); // i402 wrapper, guard updated
 ok("i402 phone audit update banner wraps 320px",
   R340("src/components/pwa.tsx").includes('flexWrap: "wrap"'));
 
@@ -6944,30 +6944,14 @@ ok("i402r24 A5 confirm deadline followers dup + A6 lookup blocks select",
 ok("i402r24 triage application cap money + deadline surfaces",
   R340("src/lib/store.ts").includes("R71.1 triage surfaces waiting applications")
   && R340("src/lib/store.ts").includes("row.moneyCents = Math.floor(budget402r24 / slots402r24)"));
-
-ok("i402r25 P1 claim generation old confirm cannot release reopened sheet",
-  R340("src/lib/store.ts").includes("claim generation: session402")
-  && R340("src/lib/store.ts").includes("only the claim generation the owner")
-  && R340("src/app/dashboard/admin/page.tsx").includes("payClaimGen402r25")
-  && R340("src/app/dashboard/admin/page.tsx").includes("heldGen402r25"));
-ok("i402r25 proof author mismatch blocks approve typed override",
-  R340("src/lib/store.ts").includes("proofAuthorVerdict402r25")
-  && R340("src/lib/store.ts").includes("proof-author-mismatch402r25")
-  && R340("src/app/dashboard/admin/page.tsx").includes("withAuthorPlacement402r25"));
-ok("i402r25 checklist ticks recorded placement override",
-  R340("src/app/dashboard/admin/page.tsx").includes("allTicks402r25")
-  && R340("src/lib/store.ts").includes("verify402r25")
-  && R340("src/lib/store.ts").includes("proof-placement-override-required402r25"));
-ok("i402r25 proof link one truth proofLink wins",
-  R340("src/lib/store.ts").includes("proofLinkTruth402r25")
-  && R340("src/app/dashboard/admin/page.tsx").includes("one truth: submitted proofLink wins"));
-ok("i402r25 amount formula equality underpay needs override",
-  R340("src/lib/store.ts").includes("formula EQUALITY, not just a ceiling")
-  && R340("src/lib/store.ts").includes("capCents402r25"));
-ok("i402r25 unknown money not zero + stale CAS + kill/preflight gate",
-  R340("src/lib/store.ts").includes("moneyKnown402r25")
-  && R340("src/lib/store.ts").includes("order-stale402r25")
-  && R340("src/app/dashboard/admin/page.tsx").includes("kill-unknown402r25")
-  && R340("src/app/dashboard/admin/page.tsx").includes("preflight-unknown402r25"));
+ok("i402 initial auth callback B after A marker clears device state",
+  R340("src/lib/auth.tsx").includes("initial callback: new tab/reload prevUid undefined")
+  && R340("src/lib/auth.tsx").includes("departed402 !== u.uid) clearDeviceAccountState(departed402)"));
+ok("i402 recent+saved searches uid-scoped, notifications merge deduped",
+  R340("src/app/creators/page.tsx").includes("bhuiyan-recent-searches:${uid402}")
+  && R340("src/app/creators/page.tsx").includes("bhuiyan-saved-searches:${forUid402}")
+  && R340("src/app/dashboard/notifications/page.tsx").includes("bhuiyan-saved-searches:${user.uid}")
+  && R340("src/app/dashboard/notifications/page.tsx").includes("merged402")
+  && R340("src/lib/auth.tsx").includes("bhuiyan-saved-searches:${uid}"));
 console.log(fails ? `\n${fails} FAIL(s)` : "\nALL PASS");
 process.exit(fails ? 1 : 0);

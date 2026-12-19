@@ -24,7 +24,7 @@ export function clearDeviceAccountState(uid?: string | null) {
     DEVICE_KEYS311.forEach((k) => localStorage.removeItem(k));
     Object.keys(localStorage).filter((k) =>
       DEVICE_PREFIX311.some((pre) => k.startsWith(pre))
-      || (uid && (k === `bhuiyan-wallet131:${uid}` || k === `bhuiyan-profile:${uid}` || k === `bhuiyan-profile-pct:${uid}` || k === `bhuiyan-settings149:${uid}` || k === `bhuiyan-saved-campaigns:${uid}` || k === `bhuiyan-saved:${uid}` || k === `bhuiyan-check329:${uid}` || k.startsWith(`bhuiyan-apply-draft314:user:${uid}:`))) // overnight-local uid keys incl cached phone never survive sign-out
+      || (uid && (k === `bhuiyan-wallet131:${uid}` || k === `bhuiyan-profile:${uid}` || k === `bhuiyan-profile-pct:${uid}` || k === `bhuiyan-settings149:${uid}` || k === `bhuiyan-saved-campaigns:${uid}` || k === `bhuiyan-saved:${uid}` || k === `bhuiyan-check329:${uid}` || k === `bhuiyan-recent-searches:${uid}` || k === `bhuiyan-saved-searches:${uid}` || k.startsWith(`bhuiyan-apply-draft314:user:${uid}:`))) // overnight-local uid keys incl cached phone never survive sign-out
     ).forEach((k) => localStorage.removeItem(k));
     if (uid) localStorage.setItem("bhuiyan-chat-sealed238", uid); // delayed chat write cannot recreate history
     if (uid && localStorage.getItem("bhuiyan-last-uid402") === uid) localStorage.removeItem("bhuiyan-last-uid402"); // overnight-local marker consumed
@@ -66,7 +66,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           if (!u) { const departed402 = prevUid311 || (() => { try { return localStorage.getItem("bhuiyan-last-uid402"); } catch { return null; } })(); // overnight-local other-tab/expired sign-out: first null still clears prior account, pure guest has no marker
             if (departed402) clearDeviceAccountState(departed402); prevUid311 = null;
             setUser(null); setRole("creator"); setLoading(false); if (departed402) { setDemoState(false); try { sessionStorage.removeItem("bhuiyan-demo"); } catch {} } return; }
-          if (prevUid311 && prevUid311 !== u.uid) clearDeviceAccountState(prevUid311); // i311 uid A->B
+          const departed402 = prevUid311 ?? (() => { try { return localStorage.getItem("bhuiyan-last-uid402"); } catch { return null; } })(); // i402 initial callback: new tab/reload prevUid undefined, marker still names prior account
+          if (departed402 && departed402 !== u.uid) clearDeviceAccountState(departed402); // i311 uid A->B incl first-callback B after A
           prevUid311 = u.uid; try { localStorage.setItem("bhuiyan-last-uid402", u.uid); } catch {} // overnight-local marker for expired/other-tab sign-out
           try { if (localStorage.getItem("bhuiyan-chat-sealed238") === u.uid)
             localStorage.removeItem("bhuiyan-chat-sealed238"); } catch {} // i312 same user back: chat saving unsealed
